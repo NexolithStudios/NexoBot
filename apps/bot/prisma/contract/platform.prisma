@@ -1,0 +1,32 @@
+// use prisma-8
+
+enum JobStatus {
+  @@type("pg/text@1")
+  pending = "pending"
+  done    = "done"
+  failed  = "failed"
+}
+
+namespace platform {
+  /// Work that runs later or needs retries. Saved in the same transaction as the change that caused it.
+  model Job {
+    id          Uuid      @id @onCreate(uuid(7))
+    kind        String
+    payload     Jsonb
+    status      JobStatus @default(pending)
+    /// A second job with the same key is not saved.
+    dedupeKey   String?   @unique
+    runAt       DateTime  @default(now())
+    attempts    Int       @default(0)
+    /// While this is in the future, a worker is on it. A crashed worker's job is free again afterwards.
+    leasedUntil DateTime?
+    lastError   String?
+    createdAt   DateTime  @default(now())
+    finishedAt  DateTime?
+
+    @@index([runAt], where: sql`status = 'pending'`, name: "jobs_pending")
+    @@index([finishedAt], where: sql`"finishedAt" IS NOT NULL`, name: "jobs_finished")
+    @@check(expression: sql`attempts >= 0`, name: "jobs_attempts_not_negative")
+    @@map("jobs")
+  }
+}

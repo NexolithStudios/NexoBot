@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+
+# Only these packages may run install scripts.
+allowBuilds:
+  esbuild: true
+
+# New package versions wait a day before they can be installed (in minutes).
+minimumReleaseAge: 1440

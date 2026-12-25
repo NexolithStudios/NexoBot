@@ -1,0 +1,32 @@
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+    command: sleep infinity
+    volumes:
+      - ../..:/workspaces:cached
+    environment:
+      DATABASE_URL: postgres://lithos:lithos@db:5432/lithos
+      TEST_DATABASE_URL: postgres://lithos:lithos@db:5432/lithos_test
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Only reachable from inside the dev container, so the password is not a secret.
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lithos
+      POSTGRES_PASSWORD: lithos
+      POSTGRES_DB: lithos
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username lithos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      # PostgreSQL 18 keeps its data one level higher than older versions.
+      - database:/var/lib/postgresql
+
+volumes:
+  database:

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install JS deps once the monorepo exists
-if [ -f pnpm-lock.yaml ]; then
-  pnpm install
-fi
+# Install JS deps and create the development tables
+pnpm install
+pnpm db:migrate
 
 # Oh My Posh
 mkdir -p "$HOME/.local/bin"

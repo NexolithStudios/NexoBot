@@ -1,6 +1,7 @@
 {
-  "name": "Trophy Tracker",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "name": "Lithos",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
@@ -18,23 +19,19 @@
     },
     "ghcr.io/devcontainers/features/git-lfs:1": {},
     "ghcr.io/devcontainers/features/node:1": {
-      "version": "lts",
+      "version": "26",
       "pnpmVersion": "latest",
       "nodeGypDependencies": true
     }
-  },
-  "containerEnv": {
-    "TT_PM": "pnpm"
   },
   "remoteEnv": {
     "SHELL": "/usr/bin/zsh"
   },
   "forwardPorts": [3000],
   "portsAttributes": {
-    "3000": { "label": "web" }
+    "3000": { "label": "health" }
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "postStartCommand": "gh codespace ports visibility 3000:public -c $CODESPACE_NAME || true",
   "hostRequirements": { "cpus": 4 },
   "customizations": {
     "vscode": {

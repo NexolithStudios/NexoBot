@@ -1,18 +1,36 @@
 {
-  "name": "NexoBot",
-  "author": "Nexolith Studios",
-  "version": "0.0.1",
+  "name": "lithos",
+  "private": true,
   "type": "module",
+  "author": "Nexolith Studios",
   "license": "Apache-2.0",
-  "main": "src/index.ts",
   "scripts": {
-    "dev": "tsx src/index.ts"
+    "dev": "pnpm --filter @lithos/bot dev",
+    "start": "pnpm --filter @lithos/bot start",
+    "db:emit": "pnpm --filter @lithos/bot db:emit",
+    "db:plan": "pnpm --filter @lithos/bot db:plan",
+    "db:migrate": "pnpm --filter @lithos/bot db:migrate",
+    "typecheck": "pnpm --recursive typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "boundaries": "depcruise apps/bot/src --config .dependency-cruiser.mjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm boundaries",
+    "test": "pnpm --recursive test",
+    "test:unit": "pnpm --recursive test:unit"
   },
-  "dependencies": {
-    "discord.js": "^14.29.0",
-    "dotenv": "^18.0.10"
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-7": "npm:typescript@^7.1.2",
+    "typescript-eslint": "^8.77.0"
   },
-  "devDependencies": {},
+  "engines": {
+    "node": ">=26"
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
