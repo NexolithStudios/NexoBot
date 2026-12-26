@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c0c1199b8c13fc89090050ca351fe8106529145cea44d97f51fe3487d322c701'>;
+  StorageHashBase<'5d194d2ddbab3027c732c1f7907e9e40eb94d6c9d3b6e0a05efa7620e3499c89'>;
 export type ExecutionHash =
-  ExecutionHashBase<'fa71ae4e942bb474790169b8d4c1050ac0922a5522001e6544951517536786b8'>;
+  ExecutionHashBase<'6a03e541a3f7ce69ad217ab721e3d7513fa5de92299b03227f50c040ced2c557'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -376,6 +376,44 @@ type FieldTypeOverrides = {
       };
     };
   };
+  readonly pulse: {
+    readonly models: {
+      readonly Feed: {
+        readonly kind: {
+          readonly output: 'push' | 'build' | 'pull' | 'issue' | 'release';
+          readonly input: 'push' | 'build' | 'pull' | 'issue' | 'release';
+        };
+      };
+      readonly News: {
+        readonly kind: {
+          readonly output: 'push' | 'build' | 'pull' | 'issue' | 'release';
+          readonly input: 'push' | 'build' | 'pull' | 'issue' | 'release';
+        };
+        readonly state: {
+          readonly output:
+            | 'running'
+            | 'passed'
+            | 'failed'
+            | 'stopped'
+            | 'draft'
+            | 'open'
+            | 'merged'
+            | 'closed'
+            | 'published';
+          readonly input:
+            | 'running'
+            | 'passed'
+            | 'failed'
+            | 'stopped'
+            | 'draft'
+            | 'open'
+            | 'merged'
+            | 'closed'
+            | 'published';
+        };
+      };
+    };
+  };
 };
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
@@ -472,6 +510,42 @@ type ColumnTypeOverrides = {
       readonly studioRole: {
         readonly output: 'owner' | 'administrator' | 'developer' | 'moderator' | 'tester';
         readonly input: 'owner' | 'administrator' | 'developer' | 'moderator' | 'tester';
+      };
+    };
+  };
+  readonly pulse: {
+    readonly feeds: {
+      readonly kind: {
+        readonly output: 'push' | 'build' | 'pull' | 'issue' | 'release';
+        readonly input: 'push' | 'build' | 'pull' | 'issue' | 'release';
+      };
+    };
+    readonly news: {
+      readonly kind: {
+        readonly output: 'push' | 'build' | 'pull' | 'issue' | 'release';
+        readonly input: 'push' | 'build' | 'pull' | 'issue' | 'release';
+      };
+      readonly state: {
+        readonly output:
+          | 'running'
+          | 'passed'
+          | 'failed'
+          | 'stopped'
+          | 'draft'
+          | 'open'
+          | 'merged'
+          | 'closed'
+          | 'published';
+        readonly input:
+          | 'running'
+          | 'passed'
+          | 'failed'
+          | 'stopped'
+          | 'draft'
+          | 'open'
+          | 'merged'
+          | 'closed'
+          | 'published';
       };
     };
   };
@@ -733,6 +807,42 @@ export namespace Models {
     roleBindings: platform_RoleBinding[];
     readonly [RelationKeys]?: 'overrides' | 'roleBindings';
   };
+  export type pulse_Feed = {
+    channelId: FieldOutputTypes['pulse']['Feed']['channelId'];
+    id: FieldOutputTypes['pulse']['Feed']['id'];
+    kind: FieldOutputTypes['pulse']['Feed']['kind'];
+    repositoryId: FieldOutputTypes['pulse']['Feed']['repositoryId'];
+    repository: pulse_Repository;
+    readonly [RelationKeys]?: 'repository';
+  };
+  export type pulse_News = {
+    author: FieldOutputTypes['pulse']['News']['author'];
+    branch: FieldOutputTypes['pulse']['News']['branch'];
+    commit: FieldOutputTypes['pulse']['News']['commit'];
+    commits: FieldOutputTypes['pulse']['News']['commits'];
+    happenedAt: FieldOutputTypes['pulse']['News']['happenedAt'];
+    id: FieldOutputTypes['pulse']['News']['id'];
+    key: FieldOutputTypes['pulse']['News']['key'];
+    kind: FieldOutputTypes['pulse']['News']['kind'];
+    repositoryId: FieldOutputTypes['pulse']['News']['repositoryId'];
+    review: FieldOutputTypes['pulse']['News']['review'];
+    state: FieldOutputTypes['pulse']['News']['state'];
+    title: FieldOutputTypes['pulse']['News']['title'];
+    url: FieldOutputTypes['pulse']['News']['url'];
+    repository: pulse_Repository;
+    readonly [RelationKeys]?: 'repository';
+  };
+  export type pulse_Repository = {
+    fullName: FieldOutputTypes['pulse']['Repository']['fullName'];
+    githubId: FieldOutputTypes['pulse']['Repository']['githubId'];
+    id: FieldOutputTypes['pulse']['Repository']['id'];
+    projectId: FieldOutputTypes['pulse']['Repository']['projectId'];
+    version: FieldOutputTypes['pulse']['Repository']['version'];
+    feeds: pulse_Feed[];
+    news: pulse_News[];
+    project: core_Project;
+    readonly [RelationKeys]?: 'feeds' | 'news' | 'project';
+  };
 }
 
 export declare const models: {
@@ -761,6 +871,11 @@ export declare const models: {
     Server: Models.platform_Server;
   };
   public: {};
+  pulse: {
+    Feed: Models.pulse_Feed;
+    News: Models.pulse_News;
+    Repository: Models.pulse_Repository;
+  };
 };
 
 export type TypeMaps = TypeMapsType<
@@ -2362,6 +2477,24 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['pending', 'done', 'failed'];
             };
+            readonly NewsKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['push', 'build', 'pull', 'issue', 'release'];
+            };
+            readonly NewsState: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'running',
+                'passed',
+                'failed',
+                'stopped',
+                'draft',
+                'open',
+                'merged',
+                'closed',
+                'published',
+              ];
+            };
             readonly PostKind: {
               readonly kind: 'valueSet';
               readonly values: readonly ['devlog', 'announcement', 'release'];
@@ -2417,6 +2550,249 @@ type ContractBase = Omit<
           };
         };
       };
+      readonly pulse: {
+        readonly id: 'pulse';
+        readonly kind: 'postgres-schema';
+        readonly entries: {
+          readonly table: {
+            readonly feeds: {
+              columns: {
+                readonly channelId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly repositoryId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['repositoryId', 'kind'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'feeds_repositoryId_idx_dce7a8ba';
+                  readonly prefix: 'feeds_repositoryId_idx';
+                  readonly columns: readonly ['repositoryId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'pulse' & NamespaceId;
+                    readonly tableName: 'feeds';
+                    readonly columns: readonly ['repositoryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'pulse' & NamespaceId;
+                    readonly tableName: 'repositories';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly news: {
+              columns: {
+                readonly author: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly branch: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly commit: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly commits: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly happenedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly repositoryId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly review: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly state: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['repositoryId', 'kind', 'key'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'news_repositoryId_commit_idx_d805434d';
+                  readonly prefix: 'news_repositoryId_commit_idx';
+                  readonly columns: readonly ['repositoryId', 'commit'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'news_repositoryId_happenedAt_idx_94e6e9d7';
+                  readonly prefix: 'news_repositoryId_happenedAt_idx';
+                  readonly columns: readonly ['repositoryId', 'happenedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'news_repositoryId_idx_dce7a8ba';
+                  readonly prefix: 'news_repositoryId_idx';
+                  readonly columns: readonly ['repositoryId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'pulse' & NamespaceId;
+                    readonly tableName: 'news';
+                    readonly columns: readonly ['repositoryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'pulse' & NamespaceId;
+                    readonly tableName: 'repositories';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly repositories: {
+              columns: {
+                readonly fullName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly githubId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly projectId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['projectId', 'githubId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'repositories_githubId_idx_5b4dc849';
+                  readonly prefix: 'repositories_githubId_idx';
+                  readonly columns: readonly ['githubId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'repositories_projectId_idx_a96e4d92';
+                  readonly prefix: 'repositories_projectId_idx';
+                  readonly columns: readonly ['projectId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'pulse' & NamespaceId;
+                    readonly tableName: 'repositories';
+                    readonly columns: readonly ['projectId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'core' & NamespaceId;
+                    readonly tableName: 'projects';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+          };
+        };
+      };
     };
     readonly storageHash: StorageHash;
   }>,
@@ -2434,8 +2810,10 @@ type ContractBase = Omit<
       readonly model: 'DocumentRevision';
     };
     readonly documents: { readonly namespace: 'core' & NamespaceId; readonly model: 'Document' };
+    readonly feeds: { readonly namespace: 'pulse' & NamespaceId; readonly model: 'Feed' };
     readonly jobs: { readonly namespace: 'platform' & NamespaceId; readonly model: 'Job' };
     readonly milestones: { readonly namespace: 'core' & NamespaceId; readonly model: 'Milestone' };
+    readonly news: { readonly namespace: 'pulse' & NamespaceId; readonly model: 'News' };
     readonly permission_overrides: {
       readonly namespace: 'platform' & NamespaceId;
       readonly model: 'PermissionOverride';
@@ -2459,6 +2837,10 @@ type ContractBase = Omit<
       readonly model: 'ReportVote';
     };
     readonly reports: { readonly namespace: 'core' & NamespaceId; readonly model: 'Report' };
+    readonly repositories: {
+      readonly namespace: 'pulse' & NamespaceId;
+      readonly model: 'Repository';
+    };
     readonly role_bindings: {
       readonly namespace: 'platform' & NamespaceId;
       readonly model: 'RoleBinding';
@@ -3954,6 +4336,30 @@ type ContractBase = Omit<
               { readonly name: 'failed'; readonly value: 'failed' },
             ];
           };
+          readonly NewsKind: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'push'; readonly value: 'push' },
+              { readonly name: 'build'; readonly value: 'build' },
+              { readonly name: 'pull'; readonly value: 'pull' },
+              { readonly name: 'issue'; readonly value: 'issue' },
+              { readonly name: 'release'; readonly value: 'release' },
+            ];
+          };
+          readonly NewsState: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'running'; readonly value: 'running' },
+              { readonly name: 'passed'; readonly value: 'passed' },
+              { readonly name: 'failed'; readonly value: 'failed' },
+              { readonly name: 'stopped'; readonly value: 'stopped' },
+              { readonly name: 'draft'; readonly value: 'draft' },
+              { readonly name: 'open'; readonly value: 'open' },
+              { readonly name: 'merged'; readonly value: 'merged' },
+              { readonly name: 'closed'; readonly value: 'closed' },
+              { readonly name: 'published'; readonly value: 'published' },
+            ];
+          };
           readonly PostKind: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -4057,6 +4463,24 @@ type ContractBase = Omit<
             { readonly name: 'done'; readonly value: 'done' },
             { readonly name: 'failed'; readonly value: 'failed' },
           ];
+          readonly NewsKind: readonly [
+            { readonly name: 'push'; readonly value: 'push' },
+            { readonly name: 'build'; readonly value: 'build' },
+            { readonly name: 'pull'; readonly value: 'pull' },
+            { readonly name: 'issue'; readonly value: 'issue' },
+            { readonly name: 'release'; readonly value: 'release' },
+          ];
+          readonly NewsState: readonly [
+            { readonly name: 'running'; readonly value: 'running' },
+            { readonly name: 'passed'; readonly value: 'passed' },
+            { readonly name: 'failed'; readonly value: 'failed' },
+            { readonly name: 'stopped'; readonly value: 'stopped' },
+            { readonly name: 'draft'; readonly value: 'draft' },
+            { readonly name: 'open'; readonly value: 'open' },
+            { readonly name: 'merged'; readonly value: 'merged' },
+            { readonly name: 'closed'; readonly value: 'closed' },
+            { readonly name: 'published'; readonly value: 'published' },
+          ];
           readonly PostKind: readonly [
             { readonly name: 'devlog'; readonly value: 'devlog' },
             { readonly name: 'announcement'; readonly value: 'announcement' },
@@ -4114,6 +4538,212 @@ type ContractBase = Omit<
             { readonly name: 'developer'; readonly value: 'developer' },
             { readonly name: 'tester'; readonly value: 'tester' },
           ];
+        };
+      };
+      readonly pulse: {
+        readonly models: {
+          readonly Feed: {
+            readonly fields: {
+              readonly channelId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly repositoryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly repository: {
+                readonly to: {
+                  readonly namespace: 'pulse' & NamespaceId;
+                  readonly model: 'Repository';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['repositoryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'feeds';
+              readonly namespaceId: 'pulse';
+              readonly fields: {
+                readonly channelId: { readonly column: 'channelId' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly repositoryId: { readonly column: 'repositoryId' };
+              };
+            };
+          };
+          readonly News: {
+            readonly fields: {
+              readonly author: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly branch: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly commit: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly commits: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly happenedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly repositoryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly review: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly state: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly repository: {
+                readonly to: {
+                  readonly namespace: 'pulse' & NamespaceId;
+                  readonly model: 'Repository';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['repositoryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'news';
+              readonly namespaceId: 'pulse';
+              readonly fields: {
+                readonly author: { readonly column: 'author' };
+                readonly branch: { readonly column: 'branch' };
+                readonly commit: { readonly column: 'commit' };
+                readonly commits: { readonly column: 'commits' };
+                readonly happenedAt: { readonly column: 'happenedAt' };
+                readonly id: { readonly column: 'id' };
+                readonly key: { readonly column: 'key' };
+                readonly kind: { readonly column: 'kind' };
+                readonly repositoryId: { readonly column: 'repositoryId' };
+                readonly review: { readonly column: 'review' };
+                readonly state: { readonly column: 'state' };
+                readonly title: { readonly column: 'title' };
+                readonly url: { readonly column: 'url' };
+              };
+            };
+          };
+          readonly Repository: {
+            readonly fields: {
+              readonly fullName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly githubId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly projectId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly version: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly feeds: {
+                readonly to: { readonly namespace: 'pulse' & NamespaceId; readonly model: 'Feed' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['repositoryId'];
+                };
+              };
+              readonly news: {
+                readonly to: { readonly namespace: 'pulse' & NamespaceId; readonly model: 'News' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['repositoryId'];
+                };
+              };
+              readonly project: {
+                readonly to: {
+                  readonly namespace: 'core' & NamespaceId;
+                  readonly model: 'Project';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['projectId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'repositories';
+              readonly namespaceId: 'pulse';
+              readonly fields: {
+                readonly fullName: { readonly column: 'fullName' };
+                readonly githubId: { readonly column: 'githubId' };
+                readonly id: { readonly column: 'id' };
+                readonly projectId: { readonly column: 'projectId' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
         };
       };
     };
@@ -4290,6 +4920,30 @@ type ContractBase = Omit<
             readonly entry: 'role_bindings';
             readonly field: 'id';
             readonly namespace: 'platform';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'feeds';
+            readonly field: 'id';
+            readonly namespace: 'pulse';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'news';
+            readonly field: 'id';
+            readonly namespace: 'pulse';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'repositories';
+            readonly field: 'id';
+            readonly namespace: 'pulse';
           };
         },
       ];

@@ -32,3 +32,23 @@ test("names every problem at once, without repeating a value", () => {
   expect(load).toThrow("- DISCORD_DEV_SERVER_ID must be a Discord server ID (17 to 20 digits)");
   expect(load).not.toThrow(/hunter2|Nexolith/);
 });
+
+test("takes the GitHub App only as a whole", () => {
+  const github = {
+    GH_APP_ID: "1234",
+    GH_PRIVATE_KEY: "-----BEGIN RSA PRIVATE KEY-----\n...",
+    GH_WEBHOOK_SECRET: "a secret that only GitHub knows",
+  };
+  expect(loadConfig({ ...required, ...github }).github).toEqual({
+    appId: "1234",
+    privateKey: github.GH_PRIVATE_KEY,
+    webhookSecret: github.GH_WEBHOOK_SECRET,
+  });
+
+  const load = () => loadConfig({ GH_APP_ID: "Lithos", GH_WEBHOOK_SECRET: "hunter2" });
+  expect(load).toThrow("- GH_APP_ID must be a number");
+  expect(load).toThrow("- GH_PRIVATE_KEY is missing");
+  expect(load).toThrow("- GH_WEBHOOK_SECRET needs at least 20 characters");
+  expect(load).toThrow("- DISCORD_TOKEN is missing");
+  expect(load).not.toThrow(/hunter2/);
+});

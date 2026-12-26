@@ -35,6 +35,8 @@ export interface CoreOptions {
   readonly audit: AuditLog;
 }
 
+export type Core = ReturnType<typeof createCore>;
+
 /** Everything about the studio's own work: projects, tasks, reports, updates, tests, documents. */
 export function createCore(options: CoreOptions) {
   const { client, queue, worker, publisher, access } = options;

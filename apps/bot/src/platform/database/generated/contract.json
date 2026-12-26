@@ -16,6 +16,10 @@
       "model": "Document",
       "namespace": "core"
     },
+    "feeds": {
+      "model": "Feed",
+      "namespace": "pulse"
+    },
     "jobs": {
       "model": "Job",
       "namespace": "platform"
@@ -23,6 +27,10 @@
     "milestones": {
       "model": "Milestone",
       "namespace": "core"
+    },
+    "news": {
+      "model": "News",
+      "namespace": "pulse"
     },
     "permission_overrides": {
       "model": "PermissionOverride",
@@ -55,6 +63,10 @@
     "reports": {
       "model": "Report",
       "namespace": "core"
+    },
+    "repositories": {
+      "model": "Repository",
+      "namespace": "pulse"
     },
     "role_bindings": {
       "model": "RoleBinding",
@@ -2536,6 +2548,72 @@
               }
             ]
           },
+          "NewsKind": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "push",
+                "value": "push"
+              },
+              {
+                "name": "build",
+                "value": "build"
+              },
+              {
+                "name": "pull",
+                "value": "pull"
+              },
+              {
+                "name": "issue",
+                "value": "issue"
+              },
+              {
+                "name": "release",
+                "value": "release"
+              }
+            ]
+          },
+          "NewsState": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "running",
+                "value": "running"
+              },
+              {
+                "name": "passed",
+                "value": "passed"
+              },
+              {
+                "name": "failed",
+                "value": "failed"
+              },
+              {
+                "name": "stopped",
+                "value": "stopped"
+              },
+              {
+                "name": "draft",
+                "value": "draft"
+              },
+              {
+                "name": "open",
+                "value": "open"
+              },
+              {
+                "name": "merged",
+                "value": "merged"
+              },
+              {
+                "name": "closed",
+                "value": "closed"
+              },
+              {
+                "name": "published",
+                "value": "published"
+              }
+            ]
+          },
           "PostKind": {
             "codecId": "pg/text@1",
             "members": [
@@ -2736,6 +2814,365 @@
           }
         },
         "models": {}
+      },
+      "pulse": {
+        "models": {
+          "Feed": {
+            "fields": {
+              "channelId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "NewsKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "repositoryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "repository": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "repositoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Repository",
+                  "namespace": "pulse"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "channelId": {
+                  "column": "channelId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "repositoryId": {
+                  "column": "repositoryId"
+                }
+              },
+              "namespaceId": "pulse",
+              "table": "feeds"
+            }
+          },
+          "News": {
+            "fields": {
+              "author": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "branch": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "commit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "commits": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "happenedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "key": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "NewsKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "repositoryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "review": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "state": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "NewsState",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "repository": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "repositoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Repository",
+                  "namespace": "pulse"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "author": {
+                  "column": "author"
+                },
+                "branch": {
+                  "column": "branch"
+                },
+                "commit": {
+                  "column": "commit"
+                },
+                "commits": {
+                  "column": "commits"
+                },
+                "happenedAt": {
+                  "column": "happenedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "key": {
+                  "column": "key"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "repositoryId": {
+                  "column": "repositoryId"
+                },
+                "review": {
+                  "column": "review"
+                },
+                "state": {
+                  "column": "state"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "url": {
+                  "column": "url"
+                }
+              },
+              "namespaceId": "pulse",
+              "table": "news"
+            }
+          },
+          "Repository": {
+            "fields": {
+              "fullName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "githubId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "projectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "feeds": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "repositoryId"
+                  ]
+                },
+                "to": {
+                  "model": "Feed",
+                  "namespace": "pulse"
+                }
+              },
+              "news": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "repositoryId"
+                  ]
+                },
+                "to": {
+                  "model": "News",
+                  "namespace": "pulse"
+                }
+              },
+              "project": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "projectId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Project",
+                  "namespace": "core"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "fullName": {
+                  "column": "fullName"
+                },
+                "githubId": {
+                  "column": "githubId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "projectId": {
+                  "column": "projectId"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "pulse",
+              "table": "repositories"
+            }
+          }
+        }
       }
     }
   },
@@ -4841,6 +5278,30 @@
                 "failed"
               ]
             },
+            "NewsKind": {
+              "kind": "valueSet",
+              "values": [
+                "push",
+                "build",
+                "pull",
+                "issue",
+                "release"
+              ]
+            },
+            "NewsState": {
+              "kind": "valueSet",
+              "values": [
+                "running",
+                "passed",
+                "failed",
+                "stopped",
+                "draft",
+                "open",
+                "merged",
+                "closed",
+                "published"
+              ]
+            },
             "PostKind": {
               "kind": "valueSet",
               "values": [
@@ -4932,12 +5393,344 @@
         },
         "id": "public",
         "kind": "postgres-schema"
+      },
+      "pulse": {
+        "entries": {
+          "table": {
+            "feeds": {
+              "checks": [
+                {
+                  "expression": "\"kind\" IN ('push', 'build', 'pull', 'issue', 'release')",
+                  "name": "feeds_kind_check_10d29c37",
+                  "prefix": "feeds_kind_check"
+                }
+              ],
+              "columns": {
+                "channelId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "NewsKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "repositoryId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "feeds_repositoryId_idx_dce7a8ba"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "repositoryId"
+                    ],
+                    "namespaceId": "pulse",
+                    "tableName": "feeds"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "pulse",
+                    "tableName": "repositories"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "repositoryId"
+                  ],
+                  "name": "feeds_repositoryId_idx_dce7a8ba",
+                  "prefix": "feeds_repositoryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "repositoryId",
+                    "kind"
+                  ]
+                }
+              ]
+            },
+            "news": {
+              "checks": [
+                {
+                  "expression": "\"kind\" IN ('push', 'build', 'pull', 'issue', 'release')",
+                  "name": "news_kind_check_10d29c37",
+                  "prefix": "news_kind_check"
+                },
+                {
+                  "expression": "\"state\" IN ('running', 'passed', 'failed', 'stopped', 'draft', 'open', 'merged', 'closed', 'published')",
+                  "name": "news_state_check_c3095b8f",
+                  "prefix": "news_state_check"
+                }
+              ],
+              "columns": {
+                "author": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "branch": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "commit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "commits": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "happenedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "key": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "NewsKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "repositoryId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "review": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "state": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "NewsState",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "news_repositoryId_idx_dce7a8ba"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "repositoryId"
+                    ],
+                    "namespaceId": "pulse",
+                    "tableName": "news"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "pulse",
+                    "tableName": "repositories"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "repositoryId",
+                    "commit"
+                  ],
+                  "name": "news_repositoryId_commit_idx_d805434d",
+                  "prefix": "news_repositoryId_commit_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "repositoryId",
+                    "happenedAt"
+                  ],
+                  "name": "news_repositoryId_happenedAt_idx_94e6e9d7",
+                  "prefix": "news_repositoryId_happenedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "repositoryId"
+                  ],
+                  "name": "news_repositoryId_idx_dce7a8ba",
+                  "prefix": "news_repositoryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "repositoryId",
+                    "kind",
+                    "key"
+                  ]
+                }
+              ]
+            },
+            "repositories": {
+              "columns": {
+                "fullName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "githubId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "projectId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "repositories_projectId_idx_a96e4d92"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "projectId"
+                    ],
+                    "namespaceId": "pulse",
+                    "tableName": "repositories"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "core",
+                    "tableName": "projects"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "githubId"
+                  ],
+                  "name": "repositories_githubId_idx_5b4dc849",
+                  "prefix": "repositories_githubId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "projectId"
+                  ],
+                  "name": "repositories_projectId_idx_a96e4d92",
+                  "prefix": "repositories_projectId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "projectId",
+                    "githubId"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "id": "pulse",
+        "kind": "postgres-schema"
       }
     },
-    "storageHash": "c0c1199b8c13fc89090050ca351fe8106529145cea44d97f51fe3487d322c701"
+    "storageHash": "5d194d2ddbab3027c732c1f7907e9e40eb94d6c9d3b6e0a05efa7620e3499c89"
   },
   "execution": {
-    "executionHash": "fa71ae4e942bb474790169b8d4c1050ac0922a5522001e6544951517536786b8",
+    "executionHash": "6a03e541a3f7ce69ad217ab721e3d7513fa5de92299b03227f50c040ced2c557",
     "mutations": {
       "defaults": [
         {
@@ -5136,6 +5929,39 @@
             "entry": "role_bindings",
             "field": "id",
             "namespace": "platform"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "feeds",
+            "field": "id",
+            "namespace": "pulse"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "news",
+            "field": "id",
+            "namespace": "pulse"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "repositories",
+            "field": "id",
+            "namespace": "pulse"
           }
         }
       ]

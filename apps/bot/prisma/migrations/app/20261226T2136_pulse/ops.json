@@ -1,0 +1,760 @@
+[
+  {
+    "id": "schema.pulse",
+    "label": "Create schema \"pulse\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"pulse\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"pulse\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.feeds",
+    "label": "Create table \"feeds\"",
+    "summary": "Creates table \"feeds\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "table",
+        "name": "feeds"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"feeds\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"pulse\".\"feeds\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"feeds\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"feeds\"",
+        "sql": "CREATE TABLE \"pulse\".\"feeds\" (\n  \"channelId\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"kind\" text NOT NULL,\n  \"repositoryId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"feeds_kind_check_10d29c37\" CHECK (\"kind\" IN ('push', 'build', 'pull', 'issue', 'release'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"feeds\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"pulse\".\"feeds\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"feeds\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.news",
+    "label": "Create table \"news\"",
+    "summary": "Creates table \"news\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "table",
+        "name": "news"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"news\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"pulse\".\"news\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"news\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"news\"",
+        "sql": "CREATE TABLE \"pulse\".\"news\" (\n  \"author\" text NOT NULL,\n  \"branch\" text,\n  \"commit\" text,\n  \"commits\" jsonb,\n  \"happenedAt\" timestamptz(3) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"key\" text NOT NULL,\n  \"kind\" text NOT NULL,\n  \"repositoryId\" uuid NOT NULL,\n  \"review\" text,\n  \"state\" text,\n  \"title\" text NOT NULL,\n  \"url\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"news_kind_check_10d29c37\" CHECK (\"kind\" IN ('push', 'build', 'pull', 'issue', 'release')),\n  CONSTRAINT \"news_state_check_c3095b8f\" CHECK (\"state\" IN ('running', 'passed', 'failed', 'stopped', 'draft', 'open', 'merged', 'closed', 'published'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"news\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"pulse\".\"news\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"news\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.repositories",
+    "label": "Create table \"repositories\"",
+    "summary": "Creates table \"repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "table",
+        "name": "repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"repositories\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"pulse\".\"repositories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"repositories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"repositories\"",
+        "sql": "CREATE TABLE \"pulse\".\"repositories\" (\n  \"fullName\" text NOT NULL,\n  \"githubId\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"projectId\" uuid NOT NULL,\n  \"version\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"repositories\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"pulse\".\"repositories\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"repositories\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.feeds.feeds_repositoryId_kind_key",
+    "label": "Add unique constraint on \"feeds\" (repositoryId, kind)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "unique",
+        "name": "feeds_repositoryId_kind_key",
+        "table": "feeds"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"feeds_repositoryId_kind_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feeds_repositoryId_kind_key",
+          "pulse",
+          "\"pulse\".\"feeds\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"feeds_repositoryId_kind_key\" on \"feeds\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"feeds_repositoryId_kind_key\"",
+        "sql": "ALTER TABLE \"pulse\".\"feeds\" ADD CONSTRAINT \"feeds_repositoryId_kind_key\" UNIQUE (\"repositoryId\", \"kind\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"feeds_repositoryId_kind_key\" exists on (repositoryId, kind)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "feeds_repositoryId_kind_key",
+          "pulse",
+          "\"pulse\".\"feeds\"",
+          "u",
+          "[\"repositoryId\",\"kind\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.news.news_repositoryId_kind_key_key",
+    "label": "Add unique constraint on \"news\" (repositoryId, kind, key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "unique",
+        "name": "news_repositoryId_kind_key_key",
+        "table": "news"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"news_repositoryId_kind_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "news_repositoryId_kind_key_key",
+          "pulse",
+          "\"pulse\".\"news\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"news_repositoryId_kind_key_key\" on \"news\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"news_repositoryId_kind_key_key\"",
+        "sql": "ALTER TABLE \"pulse\".\"news\" ADD CONSTRAINT \"news_repositoryId_kind_key_key\" UNIQUE (\"repositoryId\", \"kind\", \"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"news_repositoryId_kind_key_key\" exists on (repositoryId, kind, key)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "news_repositoryId_kind_key_key",
+          "pulse",
+          "\"pulse\".\"news\"",
+          "u",
+          "[\"repositoryId\",\"kind\",\"key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.repositories.repositories_projectId_githubId_key",
+    "label": "Add unique constraint on \"repositories\" (projectId, githubId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "unique",
+        "name": "repositories_projectId_githubId_key",
+        "table": "repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"repositories_projectId_githubId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "repositories_projectId_githubId_key",
+          "pulse",
+          "\"pulse\".\"repositories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"repositories_projectId_githubId_key\" on \"repositories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"repositories_projectId_githubId_key\"",
+        "sql": "ALTER TABLE \"pulse\".\"repositories\" ADD CONSTRAINT \"repositories_projectId_githubId_key\" UNIQUE (\"projectId\", \"githubId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"repositories_projectId_githubId_key\" exists on (projectId, githubId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "repositories_projectId_githubId_key",
+          "pulse",
+          "\"pulse\".\"repositories\"",
+          "u",
+          "[\"projectId\",\"githubId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.feeds.feeds_repositoryId_idx_dce7a8ba",
+    "label": "Create index \"feeds_repositoryId_idx_dce7a8ba\" on \"feeds\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "index",
+        "name": "feeds_repositoryId_idx_dce7a8ba",
+        "table": "feeds"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"feeds_repositoryId_idx_dce7a8ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"pulse\".\"feeds_repositoryId_idx_dce7a8ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"feeds_repositoryId_idx_dce7a8ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"feeds_repositoryId_idx_dce7a8ba\"",
+        "sql": "CREATE INDEX \"feeds_repositoryId_idx_dce7a8ba\" ON \"pulse\".\"feeds\" (\"repositoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"feeds_repositoryId_idx_dce7a8ba\" exists on \"feeds\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"pulse\".\"feeds_repositoryId_idx_dce7a8ba\"",
+          "i",
+          "I",
+          "\"pulse\".\"feeds\"",
+          "btree",
+          "[\"repositoryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.news.news_repositoryId_commit_idx_d805434d",
+    "label": "Create index \"news_repositoryId_commit_idx_d805434d\" on \"news\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "index",
+        "name": "news_repositoryId_commit_idx_d805434d",
+        "table": "news"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"news_repositoryId_commit_idx_d805434d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"pulse\".\"news_repositoryId_commit_idx_d805434d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"news_repositoryId_commit_idx_d805434d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"news_repositoryId_commit_idx_d805434d\"",
+        "sql": "CREATE INDEX \"news_repositoryId_commit_idx_d805434d\" ON \"pulse\".\"news\" (\"repositoryId\", \"commit\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"news_repositoryId_commit_idx_d805434d\" exists on \"news\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"pulse\".\"news_repositoryId_commit_idx_d805434d\"",
+          "i",
+          "I",
+          "\"pulse\".\"news\"",
+          "btree",
+          "[\"repositoryId\",\"commit\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.news.news_repositoryId_happenedAt_idx_94e6e9d7",
+    "label": "Create index \"news_repositoryId_happenedAt_idx_94e6e9d7\" on \"news\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "index",
+        "name": "news_repositoryId_happenedAt_idx_94e6e9d7",
+        "table": "news"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"news_repositoryId_happenedAt_idx_94e6e9d7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"pulse\".\"news_repositoryId_happenedAt_idx_94e6e9d7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"news_repositoryId_happenedAt_idx_94e6e9d7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"news_repositoryId_happenedAt_idx_94e6e9d7\"",
+        "sql": "CREATE INDEX \"news_repositoryId_happenedAt_idx_94e6e9d7\" ON \"pulse\".\"news\" (\"repositoryId\", \"happenedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"news_repositoryId_happenedAt_idx_94e6e9d7\" exists on \"news\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"pulse\".\"news_repositoryId_happenedAt_idx_94e6e9d7\"",
+          "i",
+          "I",
+          "\"pulse\".\"news\"",
+          "btree",
+          "[\"repositoryId\",\"happenedAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.news.news_repositoryId_idx_dce7a8ba",
+    "label": "Create index \"news_repositoryId_idx_dce7a8ba\" on \"news\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "index",
+        "name": "news_repositoryId_idx_dce7a8ba",
+        "table": "news"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"news_repositoryId_idx_dce7a8ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"pulse\".\"news_repositoryId_idx_dce7a8ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"news_repositoryId_idx_dce7a8ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"news_repositoryId_idx_dce7a8ba\"",
+        "sql": "CREATE INDEX \"news_repositoryId_idx_dce7a8ba\" ON \"pulse\".\"news\" (\"repositoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"news_repositoryId_idx_dce7a8ba\" exists on \"news\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"pulse\".\"news_repositoryId_idx_dce7a8ba\"",
+          "i",
+          "I",
+          "\"pulse\".\"news\"",
+          "btree",
+          "[\"repositoryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.repositories.repositories_githubId_idx_5b4dc849",
+    "label": "Create index \"repositories_githubId_idx_5b4dc849\" on \"repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "index",
+        "name": "repositories_githubId_idx_5b4dc849",
+        "table": "repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"repositories_githubId_idx_5b4dc849\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"pulse\".\"repositories_githubId_idx_5b4dc849\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"repositories_githubId_idx_5b4dc849\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"repositories_githubId_idx_5b4dc849\"",
+        "sql": "CREATE INDEX \"repositories_githubId_idx_5b4dc849\" ON \"pulse\".\"repositories\" (\"githubId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"repositories_githubId_idx_5b4dc849\" exists on \"repositories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"pulse\".\"repositories_githubId_idx_5b4dc849\"",
+          "i",
+          "I",
+          "\"pulse\".\"repositories\"",
+          "btree",
+          "[\"githubId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.repositories.repositories_projectId_idx_a96e4d92",
+    "label": "Create index \"repositories_projectId_idx_a96e4d92\" on \"repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "index",
+        "name": "repositories_projectId_idx_a96e4d92",
+        "table": "repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"repositories_projectId_idx_a96e4d92\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"pulse\".\"repositories_projectId_idx_a96e4d92\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"repositories_projectId_idx_a96e4d92\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"repositories_projectId_idx_a96e4d92\"",
+        "sql": "CREATE INDEX \"repositories_projectId_idx_a96e4d92\" ON \"pulse\".\"repositories\" (\"projectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"repositories_projectId_idx_a96e4d92\" exists on \"repositories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"pulse\".\"repositories_projectId_idx_a96e4d92\"",
+          "i",
+          "I",
+          "\"pulse\".\"repositories\"",
+          "btree",
+          "[\"projectId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.feeds.feeds_repositoryId_fkey",
+    "label": "Add foreign key \"feeds_repositoryId_fkey\" on \"feeds\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "foreignKey",
+        "name": "feeds_repositoryId_fkey",
+        "table": "feeds"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"feeds_repositoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feeds_repositoryId_fkey",
+          "pulse",
+          "\"pulse\".\"feeds\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"feeds_repositoryId_fkey\" on \"feeds\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"feeds_repositoryId_fkey\"",
+        "sql": "ALTER TABLE \"pulse\".\"feeds\"\nADD CONSTRAINT \"feeds_repositoryId_fkey\"\nFOREIGN KEY (\"repositoryId\")\nREFERENCES \"pulse\".\"repositories\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"feeds_repositoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "feeds_repositoryId_fkey",
+          "pulse",
+          "\"pulse\".\"feeds\"",
+          "f",
+          "[\"repositoryId\"]",
+          "\"pulse\".\"repositories\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.news.news_repositoryId_fkey",
+    "label": "Add foreign key \"news_repositoryId_fkey\" on \"news\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "foreignKey",
+        "name": "news_repositoryId_fkey",
+        "table": "news"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"news_repositoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "news_repositoryId_fkey",
+          "pulse",
+          "\"pulse\".\"news\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"news_repositoryId_fkey\" on \"news\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"news_repositoryId_fkey\"",
+        "sql": "ALTER TABLE \"pulse\".\"news\"\nADD CONSTRAINT \"news_repositoryId_fkey\"\nFOREIGN KEY (\"repositoryId\")\nREFERENCES \"pulse\".\"repositories\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"news_repositoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "news_repositoryId_fkey",
+          "pulse",
+          "\"pulse\".\"news\"",
+          "f",
+          "[\"repositoryId\"]",
+          "\"pulse\".\"repositories\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.repositories.repositories_projectId_fkey",
+    "label": "Add foreign key \"repositories_projectId_fkey\" on \"repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "pulse",
+        "objectType": "foreignKey",
+        "name": "repositories_projectId_fkey",
+        "table": "repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"repositories_projectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "repositories_projectId_fkey",
+          "pulse",
+          "\"pulse\".\"repositories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"repositories_projectId_fkey\" on \"repositories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"repositories_projectId_fkey\"",
+        "sql": "ALTER TABLE \"pulse\".\"repositories\"\nADD CONSTRAINT \"repositories_projectId_fkey\"\nFOREIGN KEY (\"projectId\")\nREFERENCES \"core\".\"projects\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"repositories_projectId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "repositories_projectId_fkey",
+          "pulse",
+          "\"pulse\".\"repositories\"",
+          "f",
+          "[\"projectId\"]",
+          "\"core\".\"projects\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

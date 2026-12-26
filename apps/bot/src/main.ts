@@ -2,6 +2,7 @@ import { Events } from "discord.js";
 import packageJson from "../package.json" with { type: "json" };
 import { ConfigError, loadConfig, type Config } from "./config/loadConfig.ts";
 import { createCore, createFindTeamRoles } from "./modules/core/index.ts";
+import { createPulse } from "./modules/pulse/index.ts";
 import { createAboutCommand } from "./platform/about/createAboutCommand.ts";
 import { createAccess } from "./platform/access/createAccess.ts";
 import { createAccessEditor } from "./platform/access/createAccessEditor.ts";
@@ -57,7 +58,10 @@ registerStaffLog(worker, database.client, publisher);
 const audit = createAuditLog(database.client, queue);
 const access = createAccess(database.client, createFindTeamRoles(database.client));
 const editor = createAccessEditor(access, audit);
-const core = createCore({ client: database.client, queue, worker, publisher, access, audit });
+const shared = { client: database.client, queue, worker, publisher, access, audit };
+const core = createCore(shared);
+const pulse = config.github && createPulse(config.github, { ...shared, core, logger });
+if (!pulse) logger.info("GitHubb isn't set up, so Pulse is off");
 const settings = createServerSettings(database.client, access, audit, core.projects);
 
 const features = [
@@ -109,12 +113,13 @@ client.once(Events.ClientReady, (readyClient) => {
   registerCommands(readyClient, features, config.devServerId, logger).catch((error: unknown) => {
     logger.error({ err: error }, "could not register commands");
   });
+  worker.start();
+  void pulse?.start();
 });
 
 try {
   httpServer = await startHttpServer(createHttpApp(getStatus), config.port);
   await client.login(config.discordToken);
-  worker.start();
 } catch (error) {
   logger.fatal({ err: error }, "could not start");
   await stop("could not start", 1);
