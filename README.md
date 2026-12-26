@@ -9,7 +9,8 @@ The Discord bot that runs Nexolith Studios. One application, four modules on a s
 | Nexus    | XP, achievements, quests                  | Planned |
 | Sentinel | Moderation, raid and spam protection      | Planned |
 
-The platform is in place: configuration, logging, database, job queue, health checks and `/about`.
+The platform is in place: configuration, logging, database, job queue, health checks, permissions, an
+audit log, and the commands `/about`, `/settings` and `/permissions`.
 
 ## Getting started
 
@@ -27,6 +28,23 @@ You need a Discord application and a private test server.
 
 Use a separate Discord application for the live bot, so testing never touches it. Without
 `DISCORD_DEV_SERVER_ID`, commands are registered in every server the bot is in.
+
+## Who may do what
+
+`/settings` chooses which Discord roles count as Owner, Administrator, Developer, Moderator or Tester.
+`/permissions` makes exceptions. The first of these rules that gives an answer wins:
+
+1. Owners can do everything. The person who owns the Discord server is always one.
+2. An exception for the member.
+3. An exception for one of the member's roles. When roles disagree, the one that denies wins.
+4. What the member's studio role can do. The list is in `src/platform/access/permissions.ts`.
+5. Otherwise, the answer is no.
+
+The bot checks this on every action. Every change is saved in an audit log that the database refuses
+to change, and posted in the staff log channel if you choose one.
+
+Discord shows `/settings` and `/permissions` only to people with its Manage Server permission. You can
+change that in Server Settings, under Integrations. It decides who sees a command, not who may use it.
 
 ## Commands
 

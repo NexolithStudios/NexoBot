@@ -2,6 +2,11 @@ import { Events } from "discord.js";
 import packageJson from "../package.json" with { type: "json" };
 import { ConfigError, loadConfig, type Config } from "./config/loadConfig.ts";
 import { createAboutCommand } from "./platform/about/createAboutCommand.ts";
+import { createAccess } from "./platform/access/createAccess.ts";
+import { createAccessEditor } from "./platform/access/createAccessEditor.ts";
+import { createPermissionsCommand } from "./platform/access/createPermissionsCommand.ts";
+import { createAuditLog } from "./platform/audit/createAuditLog.ts";
+import { registerStaffLog } from "./platform/audit/staffLog.ts";
 import { createDatabase } from "./platform/database/createDatabase.ts";
 import { createDiscordClient, discordStatus } from "./platform/discord/createDiscordClient.ts";
 import { createInteractionHandler } from "./platform/discord/createInteractionHandler.ts";
@@ -12,6 +17,8 @@ import { registerJobCleanup } from "./platform/jobs/cleanUpJobs.ts";
 import { createJobQueue } from "./platform/jobs/createJobQueue.ts";
 import { createJobWorker } from "./platform/jobs/createJobWorker.ts";
 import { createLogger } from "./platform/logging/createLogger.ts";
+import { createServerSettings } from "./platform/settings/createServerSettings.ts";
+import { createSettingsCommand } from "./platform/settings/createSettingsCommand.ts";
 import { createStatusCheck } from "./platform/status/createStatusCheck.ts";
 
 const SHUTDOWN_LIMIT_MS = 10_000;
@@ -42,9 +49,22 @@ const getStatus = createStatusCheck({
 const queue = createJobQueue(database.client);
 const worker = createJobWorker({ queue, client: database.client, logger });
 registerJobCleanup(worker, queue, logger);
+registerStaffLog(worker, database.client, client);
 
-const commands = [createAboutCommand(getStatus)];
-const interactions = createInteractionHandler(commands, logger);
+const audit = createAuditLog(database.client, queue);
+const access = createAccess(database.client);
+const editor = createAccessEditor(access, audit);
+const settings = createSettingsCommand(
+  createServerSettings(database.client, access, audit),
+  editor,
+);
+
+const commands = [
+  createAboutCommand(getStatus),
+  settings.command,
+  createPermissionsCommand(access, editor),
+];
+const interactions = createInteractionHandler(commands, logger, settings.components);
 let httpServer: HttpServer | undefined;
 let stopping = false;
 
@@ -87,8 +107,8 @@ client.once(Events.ClientReady, (readyClient) => {
 
 try {
   httpServer = await startHttpServer(createHttpApp(getStatus), config.port);
-  worker.start();
   await client.login(config.discordToken);
+  worker.start();
 } catch (error) {
   logger.fatal({ err: error }, "could not start");
   await stop("could not start", 1);
