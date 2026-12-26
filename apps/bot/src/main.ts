@@ -73,6 +73,7 @@ const features = [
   },
   createSettingsFeature(settings, editor),
   ...core.features,
+  ...(pulse?.features ?? []),
 ];
 const interactions = createInteractionHandler(features, logger);
 let httpServer: HttpServer | undefined;

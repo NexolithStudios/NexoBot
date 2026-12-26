@@ -67,6 +67,12 @@ export function createJobQueue(client: DatabaseClient) {
       return added === 1;
     },
 
+    /** Which of these keys were already used. */
+    async known(dedupKeys: string[]): Promise<ReadonlySet<string | null>> {
+      const jobs = await client.orm.platform.Job.where((job) => job.dedupeKey.in(dedupKeys)).all();
+      return new Set(jobs.map((job) => job.dedupeKey));
+    },
+
     /** Takes up to `limit` due jobs. Two workers never get the same one. */
     async claim(limit: number): Promise<ClaimedJob[]> {
       const now = new Date();

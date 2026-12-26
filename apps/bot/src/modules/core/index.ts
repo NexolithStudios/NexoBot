@@ -24,6 +24,8 @@ import { createTasks } from "./services/createTasks.ts";
 import { createTeams } from "./services/createTeams.ts";
 import { createTesting } from "./services/createTesting.ts";
 
+export { ago, facts, lines, link } from "./discord/format.ts";
+export { choice, command, optionalProjectOption, projectOption } from "./discord/options.ts";
 export { createFindTeamRoles } from "./services/findTeamRoles.ts";
 
 export interface CoreOptions {
