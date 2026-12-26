@@ -1,10 +1,24 @@
 // use prisma-8
-
 enum JobStatus {
   @@type("pg/text@1")
   pending = "pending"
-  done    = "done"
-  failed  = "failed"
+  done = "done"
+  failed = "failed"
+}
+
+enum StudioRole {
+  @@type("pg/text@1")
+  owner = "owner"
+  administrator = "administrator"
+  developer = "developer"
+  moderator = "moderator"
+  tester = "tester"
+}
+
+enum SubjectType {
+  @@type("pg/text@1")
+  member = "member"
+  role = "role"
 }
 
 namespace platform {
@@ -28,5 +42,58 @@ namespace platform {
     @@index([finishedAt], where: sql`"finishedAt" IS NOT NULL`, name: "jobs_finished")
     @@check(expression: sql`attempts >= 0`, name: "jobs_attempts_not_negative")
     @@map("jobs")
+  }
+
+  /// A Discord server. Its id is the one Discord uses.
+  model Server {
+    id                String               @id
+    staffLogChannelId String?
+    createdAt         DateTime             @default(now())
+
+    roleBindings      RoleBinding[]
+    overrides         PermissionOverride[]
+
+    @@map("servers")
+  }
+
+  /// Makes a Discord role count as a studio role.
+  model RoleBinding {
+    id            Uuid       @id @onCreate(uuid(7))
+    serverId      String
+    discordRoleId String
+    studioRole    StudioRole
+    server        Server     @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    @@unique([serverId, studioRole, discordRoleId])
+    @@map("role_bindings")
+  }
+
+  /// An exception to the default permissions, for one member or one Discord role.
+  model PermissionOverride {
+    id          Uuid        @id @onCreate(uuid(7))
+    serverId    String
+    subjectType SubjectType
+    subjectId   String
+    permission  String
+    allowed     Boolean
+    server      Server      @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    @@unique([serverId, subjectId, permission])
+    @@map("permission_overrides")
+  }
+
+  /// Who changed what. It has no relations, so entries outlive what they describe.
+  model AuditEntry {
+    id        Uuid     @id @onCreate(uuid(7))
+    serverId  String
+    actorId   String
+    action    String
+    summary   String
+    before    Jsonb?
+    after     Jsonb?
+    createdAt DateTime @default(now())
+
+    @@index([serverId, createdAt])
+    @@map("audit_log")
   }
 }

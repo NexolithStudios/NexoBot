@@ -1,0 +1,565 @@
+[
+  {
+    "id": "table.audit_log",
+    "label": "Create table \"audit_log\"",
+    "summary": "Creates table \"audit_log\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "table",
+        "name": "audit_log"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"audit_log\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"audit_log\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"audit_log\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"audit_log\"",
+        "sql": "CREATE TABLE \"platform\".\"audit_log\" (\n  \"action\" text NOT NULL,\n  \"actorId\" text NOT NULL,\n  \"after\" jsonb,\n  \"before\" jsonb,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"serverId\" text NOT NULL,\n  \"summary\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"audit_log\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"platform\".\"audit_log\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"audit_log\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.permission_overrides",
+    "label": "Create table \"permission_overrides\"",
+    "summary": "Creates table \"permission_overrides\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "table",
+        "name": "permission_overrides"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"permission_overrides\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"permission_overrides\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"permission_overrides\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"permission_overrides\"",
+        "sql": "CREATE TABLE \"platform\".\"permission_overrides\" (\n  \"allowed\" bool NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"permission\" text NOT NULL,\n  \"serverId\" text NOT NULL,\n  \"subjectId\" text NOT NULL,\n  \"subjectType\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"permission_overrides_subjectType_check_9353046f\" CHECK (\"subjectType\" IN ('member', 'role'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"permission_overrides\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"platform\".\"permission_overrides\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"permission_overrides\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.role_bindings",
+    "label": "Create table \"role_bindings\"",
+    "summary": "Creates table \"role_bindings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "table",
+        "name": "role_bindings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"role_bindings\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"role_bindings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"role_bindings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"role_bindings\"",
+        "sql": "CREATE TABLE \"platform\".\"role_bindings\" (\n  \"discordRoleId\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"serverId\" text NOT NULL,\n  \"studioRole\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"role_bindings_studioRole_check_21d31549\" CHECK (\"studioRole\" IN ('owner', 'administrator', 'developer', 'moderator', 'tester'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"role_bindings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"platform\".\"role_bindings\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"role_bindings\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.servers",
+    "label": "Create table \"servers\"",
+    "summary": "Creates table \"servers\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "table",
+        "name": "servers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"servers\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"servers\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"servers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"servers\"",
+        "sql": "CREATE TABLE \"platform\".\"servers\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"staffLogChannelId\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"servers\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"platform\".\"servers\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"servers\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.permission_overrides.permission_overrides_serverId_subjectId_permission_key",
+    "label": "Add unique constraint on \"permission_overrides\" (serverId, subjectId, permission)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "unique",
+        "name": "permission_overrides_serverId_subjectId_permission_key",
+        "table": "permission_overrides"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"permission_overrides_serverId_subjectId_permission_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "permission_overrides_serverId_subjectId_permission_key",
+          "platform",
+          "\"platform\".\"permission_overrides\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"permission_overrides_serverId_subjectId_permission_key\" on \"permission_overrides\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"permission_overrides_serverId_subjectId_permission_key\"",
+        "sql": "ALTER TABLE \"platform\".\"permission_overrides\" ADD CONSTRAINT \"permission_overrides_serverId_subjectId_permission_key\" UNIQUE (\"serverId\", \"subjectId\", \"permission\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"permission_overrides_serverId_subjectId_permission_key\" exists on (serverId, subjectId, permission)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "permission_overrides_serverId_subjectId_permission_key",
+          "platform",
+          "\"platform\".\"permission_overrides\"",
+          "u",
+          "[\"serverId\",\"subjectId\",\"permission\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.role_bindings.role_bindings_serverId_studioRole_discordRoleId_key",
+    "label": "Add unique constraint on \"role_bindings\" (serverId, studioRole, discordRoleId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "unique",
+        "name": "role_bindings_serverId_studioRole_discordRoleId_key",
+        "table": "role_bindings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"role_bindings_serverId_studioRole_discordRoleId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "role_bindings_serverId_studioRole_discordRoleId_key",
+          "platform",
+          "\"platform\".\"role_bindings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"role_bindings_serverId_studioRole_discordRoleId_key\" on \"role_bindings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"role_bindings_serverId_studioRole_discordRoleId_key\"",
+        "sql": "ALTER TABLE \"platform\".\"role_bindings\" ADD CONSTRAINT \"role_bindings_serverId_studioRole_discordRoleId_key\" UNIQUE (\"serverId\", \"studioRole\", \"discordRoleId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"role_bindings_serverId_studioRole_discordRoleId_key\" exists on (serverId, studioRole, discordRoleId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "role_bindings_serverId_studioRole_discordRoleId_key",
+          "platform",
+          "\"platform\".\"role_bindings\"",
+          "u",
+          "[\"serverId\",\"studioRole\",\"discordRoleId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.audit_log.audit_log_serverId_createdAt_idx_d83c80b8",
+    "label": "Create index \"audit_log_serverId_createdAt_idx_d83c80b8\" on \"audit_log\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "index",
+        "name": "audit_log_serverId_createdAt_idx_d83c80b8",
+        "table": "audit_log"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"audit_log_serverId_createdAt_idx_d83c80b8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"audit_log_serverId_createdAt_idx_d83c80b8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"audit_log_serverId_createdAt_idx_d83c80b8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"audit_log_serverId_createdAt_idx_d83c80b8\"",
+        "sql": "CREATE INDEX \"audit_log_serverId_createdAt_idx_d83c80b8\" ON \"platform\".\"audit_log\" (\"serverId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"audit_log_serverId_createdAt_idx_d83c80b8\" exists on \"audit_log\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"platform\".\"audit_log_serverId_createdAt_idx_d83c80b8\"",
+          "i",
+          "I",
+          "\"platform\".\"audit_log\"",
+          "btree",
+          "[\"serverId\",\"createdAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.permission_overrides.permission_overrides_serverId_idx_cfc44675",
+    "label": "Create index \"permission_overrides_serverId_idx_cfc44675\" on \"permission_overrides\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "index",
+        "name": "permission_overrides_serverId_idx_cfc44675",
+        "table": "permission_overrides"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"permission_overrides_serverId_idx_cfc44675\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"permission_overrides_serverId_idx_cfc44675\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"permission_overrides_serverId_idx_cfc44675\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"permission_overrides_serverId_idx_cfc44675\"",
+        "sql": "CREATE INDEX \"permission_overrides_serverId_idx_cfc44675\" ON \"platform\".\"permission_overrides\" (\"serverId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"permission_overrides_serverId_idx_cfc44675\" exists on \"permission_overrides\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"platform\".\"permission_overrides_serverId_idx_cfc44675\"",
+          "i",
+          "I",
+          "\"platform\".\"permission_overrides\"",
+          "btree",
+          "[\"serverId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.role_bindings.role_bindings_serverId_idx_cfc44675",
+    "label": "Create index \"role_bindings_serverId_idx_cfc44675\" on \"role_bindings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "index",
+        "name": "role_bindings_serverId_idx_cfc44675",
+        "table": "role_bindings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"role_bindings_serverId_idx_cfc44675\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"role_bindings_serverId_idx_cfc44675\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"role_bindings_serverId_idx_cfc44675\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"role_bindings_serverId_idx_cfc44675\"",
+        "sql": "CREATE INDEX \"role_bindings_serverId_idx_cfc44675\" ON \"platform\".\"role_bindings\" (\"serverId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"role_bindings_serverId_idx_cfc44675\" exists on \"role_bindings\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"platform\".\"role_bindings_serverId_idx_cfc44675\"",
+          "i",
+          "I",
+          "\"platform\".\"role_bindings\"",
+          "btree",
+          "[\"serverId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.permission_overrides.permission_overrides_serverId_fkey",
+    "label": "Add foreign key \"permission_overrides_serverId_fkey\" on \"permission_overrides\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "foreignKey",
+        "name": "permission_overrides_serverId_fkey",
+        "table": "permission_overrides"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"permission_overrides_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "permission_overrides_serverId_fkey",
+          "platform",
+          "\"platform\".\"permission_overrides\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"permission_overrides_serverId_fkey\" on \"permission_overrides\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"permission_overrides_serverId_fkey\"",
+        "sql": "ALTER TABLE \"platform\".\"permission_overrides\"\nADD CONSTRAINT \"permission_overrides_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"permission_overrides_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "permission_overrides_serverId_fkey",
+          "platform",
+          "\"platform\".\"permission_overrides\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.role_bindings.role_bindings_serverId_fkey",
+    "label": "Add foreign key \"role_bindings_serverId_fkey\" on \"role_bindings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "foreignKey",
+        "name": "role_bindings_serverId_fkey",
+        "table": "role_bindings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"role_bindings_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "role_bindings_serverId_fkey",
+          "platform",
+          "\"platform\".\"role_bindings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"role_bindings_serverId_fkey\" on \"role_bindings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"role_bindings_serverId_fkey\"",
+        "sql": "ALTER TABLE \"platform\".\"role_bindings\"\nADD CONSTRAINT \"role_bindings_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"role_bindings_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "role_bindings_serverId_fkey",
+          "platform",
+          "\"platform\".\"role_bindings\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "audit_log.add_only",
+    "label": "Refuse changes to the audit log",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create the function",
+        "sql": "CREATE FUNCTION platform.refuse_change() RETURNS trigger LANGUAGE plpgsql AS $$\n              BEGIN RAISE EXCEPTION 'The audit log can only be added to'; END $$"
+      },
+      {
+        "description": "create the trigger",
+        "sql": "CREATE TRIGGER audit_log_add_only\n              BEFORE UPDATE OR DELETE OR TRUNCATE ON platform.audit_log\n              FOR EACH STATEMENT EXECUTE FUNCTION platform.refuse_change()"
+      }
+    ],
+    "postcheck": []
+  }
+]

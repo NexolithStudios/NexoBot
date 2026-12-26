@@ -4,8 +4,24 @@
   "target": "postgres",
   "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
+    "audit_log": {
+      "model": "AuditEntry",
+      "namespace": "platform"
+    },
     "jobs": {
       "model": "Job",
+      "namespace": "platform"
+    },
+    "permission_overrides": {
+      "model": "PermissionOverride",
+      "namespace": "platform"
+    },
+    "role_bindings": {
+      "model": "RoleBinding",
+      "namespace": "platform"
+    },
+    "servers": {
+      "model": "Server",
       "namespace": "platform"
     }
   },
@@ -13,6 +29,100 @@
     "namespaces": {
       "platform": {
         "models": {
+          "AuditEntry": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "after": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "before": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "summary": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "actorId": {
+                  "column": "actorId"
+                },
+                "after": {
+                  "column": "after"
+                },
+                "before": {
+                  "column": "before"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "serverId": {
+                  "column": "serverId"
+                },
+                "summary": {
+                  "column": "summary"
+                }
+              },
+              "namespaceId": "platform",
+              "table": "audit_log"
+            }
+          },
           "Job": {
             "fields": {
               "attempts": {
@@ -151,6 +261,249 @@
               "namespaceId": "platform",
               "table": "jobs"
             }
+          },
+          "PermissionOverride": {
+            "fields": {
+              "allowed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "permission": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subjectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subjectType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SubjectType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "allowed": {
+                  "column": "allowed"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "permission": {
+                  "column": "permission"
+                },
+                "serverId": {
+                  "column": "serverId"
+                },
+                "subjectId": {
+                  "column": "subjectId"
+                },
+                "subjectType": {
+                  "column": "subjectType"
+                }
+              },
+              "namespaceId": "platform",
+              "table": "permission_overrides"
+            }
+          },
+          "RoleBinding": {
+            "fields": {
+              "discordRoleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "studioRole": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StudioRole",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "discordRoleId": {
+                  "column": "discordRoleId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "serverId": {
+                  "column": "serverId"
+                },
+                "studioRole": {
+                  "column": "studioRole"
+                }
+              },
+              "namespaceId": "platform",
+              "table": "role_bindings"
+            }
+          },
+          "Server": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "staffLogChannelId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "overrides": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "serverId"
+                  ]
+                },
+                "to": {
+                  "model": "PermissionOverride",
+                  "namespace": "platform"
+                }
+              },
+              "roleBindings": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "serverId"
+                  ]
+                },
+                "to": {
+                  "model": "RoleBinding",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "staffLogChannelId": {
+                  "column": "staffLogChannelId"
+                }
+              },
+              "namespaceId": "platform",
+              "table": "servers"
+            }
           }
         }
       },
@@ -172,6 +525,44 @@
                 "value": "failed"
               }
             ]
+          },
+          "StudioRole": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "owner",
+                "value": "owner"
+              },
+              {
+                "name": "administrator",
+                "value": "administrator"
+              },
+              {
+                "name": "developer",
+                "value": "developer"
+              },
+              {
+                "name": "moderator",
+                "value": "moderator"
+              },
+              {
+                "name": "tester",
+                "value": "tester"
+              }
+            ]
+          },
+          "SubjectType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "member",
+                "value": "member"
+              },
+              {
+                "name": "role",
+                "value": "role"
+              }
+            ]
           }
         },
         "models": {}
@@ -183,6 +574,75 @@
       "platform": {
         "entries": {
           "table": {
+            "audit_log": {
+              "columns": {
+                "action": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "actorId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "after": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "before": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "summary": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "serverId",
+                    "createdAt"
+                  ],
+                  "name": "audit_log_serverId_createdAt_idx_d83c80b8",
+                  "prefix": "audit_log_serverId_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "jobs": {
               "checks": [
                 {
@@ -320,6 +780,216 @@
                   ]
                 }
               ]
+            },
+            "permission_overrides": {
+              "checks": [
+                {
+                  "expression": "\"subjectType\" IN ('member', 'role')",
+                  "name": "permission_overrides_subjectType_check_9353046f",
+                  "prefix": "permission_overrides_subjectType_check"
+                }
+              ],
+              "columns": {
+                "allowed": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "permission": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "subjectId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "subjectType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SubjectType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "permission_overrides_serverId_idx_cfc44675"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "permission_overrides"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "serverId"
+                  ],
+                  "name": "permission_overrides_serverId_idx_cfc44675",
+                  "prefix": "permission_overrides_serverId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "serverId",
+                    "subjectId",
+                    "permission"
+                  ]
+                }
+              ]
+            },
+            "role_bindings": {
+              "checks": [
+                {
+                  "expression": "\"studioRole\" IN ('owner', 'administrator', 'developer', 'moderator', 'tester')",
+                  "name": "role_bindings_studioRole_check_21d31549",
+                  "prefix": "role_bindings_studioRole_check"
+                }
+              ],
+              "columns": {
+                "discordRoleId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "studioRole": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StudioRole",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "role_bindings_serverId_idx_cfc44675"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "role_bindings"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "serverId"
+                  ],
+                  "name": "role_bindings_serverId_idx_cfc44675",
+                  "prefix": "role_bindings_serverId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "serverId",
+                    "studioRole",
+                    "discordRoleId"
+                  ]
+                }
+              ]
+            },
+            "servers": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "staffLogChannelId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             }
           }
         },
@@ -337,6 +1007,23 @@
                 "done",
                 "failed"
               ]
+            },
+            "StudioRole": {
+              "kind": "valueSet",
+              "values": [
+                "owner",
+                "administrator",
+                "developer",
+                "moderator",
+                "tester"
+              ]
+            },
+            "SubjectType": {
+              "kind": "valueSet",
+              "values": [
+                "member",
+                "role"
+              ]
             }
           }
         },
@@ -344,10 +1031,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7d9baa7d045d4de858bd0bda20730f4fe67eede43c19aa29dc20f8191b50f3ae"
+    "storageHash": "267bde6b2ac1d5e4d75ed738385efb162d82eb432bee7ab718f9e8260bffd87e"
   },
   "execution": {
-    "executionHash": "d7e4846065104554b532ee175088adc0aafc135c4a2a4d775cadc8fcce9ded1f",
+    "executionHash": "a00bd459122544447cb56b77c8baa1d25e009188b8ebb121f4c6fde855b7b0b3",
     "mutations": {
       "defaults": [
         {
@@ -356,7 +1043,40 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "audit_log",
+            "field": "id",
+            "namespace": "platform"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "jobs",
+            "field": "id",
+            "namespace": "platform"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "permission_overrides",
+            "field": "id",
+            "namespace": "platform"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "role_bindings",
             "field": "id",
             "namespace": "platform"
           }
