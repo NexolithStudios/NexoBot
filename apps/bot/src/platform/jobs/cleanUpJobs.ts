@@ -5,6 +5,7 @@ import type { JobWorker } from "./createJobWorker.ts";
 import { defineJob } from "./defineJob.ts";
 
 const DAY_MS = 24 * 60 * 60_000;
+/** `every` learns from a finished job that it already ran, so this is also its longest interval. */
 const KEEP_DONE_DAYS = 7;
 const KEEP_FAILED_DAYS = 30;
 

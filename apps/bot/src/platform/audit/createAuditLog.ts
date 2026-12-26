@@ -3,7 +3,7 @@ import type { DatabaseClient, Transaction } from "../database/createDatabase.ts"
 import type { JobQueue } from "../jobs/createJobQueue.ts";
 import { announceChange } from "./staffLog.ts";
 
-type Value = string | boolean | string[] | null;
+type Value = string | number | boolean | null | Value[] | { [key: string]: Value };
 
 export interface Change {
   /** The kind of change, such as `settings.staffLog`. */
@@ -12,35 +12,42 @@ export interface Change {
   readonly summary: string;
   readonly before: Value;
   readonly after: Value;
+  /** Keeps everyday work, such as finishing a task, out of the staff log channel. */
+  readonly quiet?: boolean;
 }
 
 export type AuditLog = ReturnType<typeof createAuditLog>;
 
 export function createAuditLog(client: DatabaseClient, queue: JobQueue) {
   return {
-    /**
-     * Makes a change and records it, or does neither. `work` returns what to record, or nothing
-     * when there was nothing to change.
-     */
-    async change(
+    /** Makes a change and saves what `work` records about it, or does neither. */
+    async change<Result>(
       { serverId, userId: actorId }: Actor,
-      work: (tx: Transaction) => Promise<Change | undefined>,
-    ): Promise<void> {
-      await client.transaction(async (tx) => {
+      work: (tx: Transaction, record: (change: Change) => void) => Promise<Result>,
+    ): Promise<Result> {
+      return client.transaction(async (tx) => {
         // Also locks the row, so changes in one server happen one after the other.
         const before = await tx.orm.platform.Server.upsert({
           create: { id: serverId },
           update: { id: serverId },
         });
-        const change = await work(tx);
-        if (!change) return;
-        const entry = await tx.orm.platform.AuditEntry.create({ serverId, actorId, ...change });
+        const changes: Change[] = [];
+        const result = await work(tx, (change) => {
+          changes.push(change);
+        });
 
         // When the staff log itself moves, both channels hear about it.
         const after = await tx.orm.platform.Server.first({ id: serverId });
-        for (const channelId of new Set([before.staffLogChannelId, after?.staffLogChannelId])) {
-          if (channelId) await queue.enqueue(tx, announceChange, { entryId: entry.id, channelId });
+        const channelIds = new Set([before.staffLogChannelId, after?.staffLogChannelId]);
+        for (const { quiet = false, ...change } of changes) {
+          const entry = await tx.orm.platform.AuditEntry.create({ serverId, actorId, ...change });
+          for (const channelId of quiet ? [] : channelIds) {
+            if (channelId) {
+              await queue.enqueue(tx, announceChange, { entryId: entry.id, channelId });
+            }
+          }
         }
+        return result;
       });
     },
 

@@ -1,5 +1,5 @@
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
-import type { Command } from "../discord/command.ts";
+import type { Command } from "../discord/feature.ts";
 import type { GetStatus } from "../status/createStatusCheck.ts";
 import { aboutPanel } from "./aboutPanel.ts";
 

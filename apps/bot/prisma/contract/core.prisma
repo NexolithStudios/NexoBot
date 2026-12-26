@@ -1,0 +1,324 @@
+// use prisma-8
+
+/// What someone is on the team of one project.
+enum TeamRole {
+  @@type("pg/text@1")
+  lead = "lead"
+  developer = "developer"
+  tester = "tester"
+}
+
+enum ProjectStatus {
+  @@type("pg/text@1")
+  planning = "planning"
+  development = "development"
+  testing = "testing"
+  released = "released"
+  paused = "paused"
+}
+
+enum ChannelPurpose {
+  @@type("pg/text@1")
+  reports = "reports"
+  suggestions = "suggestions"
+  tasks = "tasks"
+  testing = "testing"
+  devlogs = "devlogs"
+  announcements = "announcements"
+  releases = "releases"
+}
+
+enum TaskStatus {
+  @@type("pg/text@1")
+  todo = "todo"
+  doing = "doing"
+  done = "done"
+  dropped = "dropped"
+}
+
+enum TaskPriority {
+  @@type("pg/text@1")
+  low = "low"
+  normal = "normal"
+  high = "high"
+  urgent = "urgent"
+}
+
+enum ReportKind {
+  @@type("pg/text@1")
+  bug = "bug"
+  idea = "idea"
+}
+
+enum ReportStatus {
+  @@type("pg/text@1")
+  new = "new"
+  accepted = "accepted"
+  done = "done"
+  duplicate = "duplicate"
+  declined = "declined"
+}
+
+enum Severity {
+  @@type("pg/text@1")
+  crash = "crash"
+  major = "major"
+  minor = "minor"
+  cosmetic = "cosmetic"
+}
+
+enum PostKind {
+  @@type("pg/text@1")
+  devlog = "devlog"
+  announcement = "announcement"
+  release = "release"
+}
+
+namespace core {
+  /// What people see about the studio.
+  model Studio {
+    serverId String          @id
+    name     String
+    about    String
+    links    String
+    server   platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    @@map("studios")
+  }
+
+  model Project {
+    id         Uuid            @id @onCreate(uuid(7))
+    serverId   String
+    name       String
+    /// Goes in front of numbers, as in FC-12.
+    code       String
+    about      String
+    /// One per line: a label, then the address.
+    links      String
+    status     ProjectStatus   @default(planning)
+    version    String?
+    /// Until then, only the team can see it.
+    announced  Boolean         @default(false)
+    pingRoleId String?
+    lastNumber Int             @default(0)
+    archivedAt DateTime?
+    createdAt  DateTime        @default(now())
+    server     platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    members    ProjectMember[]
+    channels   ProjectChannel[]
+    milestones Milestone[]
+    tasks      Task[]
+    reports    Report[]
+    posts      Post[]
+    sessions   TestSession[]
+
+    @@unique([serverId, name])
+    @@unique([serverId, code])
+    @@map("projects")
+  }
+
+  model ProjectMember {
+    id        Uuid     @id @onCreate(uuid(7))
+    projectId Uuid
+    userId    String
+    role      TeamRole
+    /// What they do, in their own words: "3D artist".
+    title     String?
+    joinedAt  DateTime @default(now())
+    project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+    @@unique([projectId, userId])
+    @@index([userId])
+    @@map("project_members")
+  }
+
+  /// Where a project posts what.
+  model ProjectChannel {
+    id        Uuid           @id @onCreate(uuid(7))
+    projectId Uuid
+    purpose   ChannelPurpose
+    channelId String
+    project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+    @@unique([projectId, purpose])
+    @@map("project_channels")
+  }
+
+  model Milestone {
+    id        Uuid      @id @onCreate(uuid(7))
+    projectId Uuid
+    title     String
+    dueOn     Date?
+    closedAt  DateTime?
+    createdAt DateTime  @default(now())
+    project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+    tasks     Task[]
+
+    @@unique([projectId, title])
+    @@map("milestones")
+  }
+
+  model Task {
+    id          Uuid           @id @onCreate(uuid(7))
+    projectId   Uuid
+    number      Int
+    title       String
+    details     String
+    status      TaskStatus     @default(todo)
+    priority    TaskPriority   @default(normal)
+    dueOn       Date?
+    milestoneId Uuid?
+    /// The report that led to this task. Finishing the task closes it.
+    reportId    Uuid?
+    /// The release that this went out with.
+    releaseId   Uuid?
+    createdById String
+    createdAt   DateTime       @default(now())
+    closedAt    DateTime?
+    project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    milestone   Milestone?     @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+    report      Report?        @relation(fields: [reportId], references: [id], onDelete: SetNull)
+    release     Post?          @relation(fields: [releaseId], references: [id], onDelete: SetNull)
+
+    assignees   TaskAssignee[]
+
+    @@unique([projectId, number])
+    @@index([projectId, status])
+    @@map("tasks")
+  }
+
+  model TaskAssignee {
+    id     Uuid   @id @onCreate(uuid(7))
+    taskId Uuid
+    userId String
+    task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+    @@unique([taskId, userId])
+    @@map("task_assignees")
+  }
+
+  /// A bug report or a suggestion.
+  model Report {
+    id          Uuid         @id @onCreate(uuid(7))
+    projectId   Uuid
+    number      Int
+    kind        ReportKind
+    status      ReportStatus @default(new)
+    title       String
+    details     String
+    severity    Severity?
+    version     String?
+    /// A link to a screenshot, a log or the message it came from.
+    evidence    String?
+    reporterId  String
+    /// Why it was declined, or what it is a duplicate of.
+    answer      String?
+    releaseId   Uuid?
+    createdAt   DateTime     @default(now())
+    closedAt    DateTime?
+    project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    release     Post?        @relation(fields: [releaseId], references: [id], onDelete: SetNull)
+
+    votes       ReportVote[]
+    tasks       Task[]
+
+    @@unique([projectId, number])
+    @@index([projectId, status])
+    @@index([reporterId, createdAt])
+    @@map("reports")
+  }
+
+  model ReportVote {
+    id       Uuid   @id @onCreate(uuid(7))
+    reportId Uuid
+    userId   String
+    report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+    @@unique([reportId, userId])
+    @@map("report_votes")
+  }
+
+  /// A devlog, an announcement or a release. It is a draft until it is published.
+  model Post {
+    id          Uuid      @id @onCreate(uuid(7))
+    projectId   Uuid
+    kind        PostKind
+    title       String
+    body        String
+    image       String?
+    /// Only releases have one.
+    version     String?
+    authorId    String
+    createdAt   DateTime  @default(now())
+    publishedAt DateTime?
+    project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+    tasks       Task[]
+    reports     Report[]
+
+    @@index([projectId, kind, publishedAt])
+    @@map("posts")
+  }
+
+  model TestSession {
+    id        Uuid           @id @onCreate(uuid(7))
+    projectId Uuid
+    version   String
+    goals     String
+    authorId  String
+    createdAt DateTime       @default(now())
+    closedAt  DateTime?
+    project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+    feedback  TestFeedback[]
+
+    @@map("test_sessions")
+  }
+
+  model TestFeedback {
+    id        Uuid        @id @onCreate(uuid(7))
+    sessionId Uuid
+    userId    String
+    rating    Int
+    notes     String
+    createdAt DateTime    @default(now())
+    session   TestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+    @@unique([sessionId, userId])
+    @@check(expression: sql`rating BETWEEN 1 AND 5`, name: "test_feedback_rating")
+    @@map("test_feedback")
+  }
+
+  /// Internal documentation, for the whole studio or for one project.
+  model Document {
+    id        Uuid               @id @onCreate(uuid(7))
+    serverId  String
+    projectId Uuid?
+    title     String
+    body      String
+    editorId  String
+    createdAt DateTime           @default(now())
+    editedAt  DateTime           @default(now())
+    server    platform.Server    @relation(fields: [serverId], references: [id], onDelete: Cascade)
+    project   Project?           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+    revisions DocumentRevision[]
+
+    @@map("documents")
+  }
+
+  /// What a document said before an edit.
+  model DocumentRevision {
+    id         Uuid     @id @onCreate(uuid(7))
+    documentId Uuid
+    title      String
+    body       String
+    editorId   String
+    createdAt  DateTime @default(now())
+    document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+    @@map("document_revisions")
+  }
+}

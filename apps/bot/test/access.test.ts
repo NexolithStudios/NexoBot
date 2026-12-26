@@ -2,13 +2,15 @@ import { afterAll, beforeEach, expect, test } from "vitest";
 import type { Actor } from "../src/platform/access/actor.ts";
 import { createAccess } from "../src/platform/access/createAccess.ts";
 import { createAccessEditor } from "../src/platform/access/createAccessEditor.ts";
+import type { TeamRole } from "../src/platform/access/teamRoles.ts";
 import { createAuditLog } from "../src/platform/audit/createAuditLog.ts";
 import { createJobQueue } from "../src/platform/jobs/createJobQueue.ts";
 import { openDatabase } from "./support/openDatabase.ts";
 
 const { client, close } = openDatabase();
 const audit = createAuditLog(client, createJobQueue(client));
-const access = createAccess(client);
+const teams = new Map<string, TeamRole>([["game", "lead"]]);
+const access = createAccess(client, () => Promise.resolve(teams));
 const editor = createAccessEditor(access, audit);
 
 // Nothing can be deleted from the audit log, so every test gets a server of its own.
@@ -92,4 +94,18 @@ test("nobody can hand out more than they have", async () => {
 test("everyone at once can't become staff", async () => {
   const change = editor.setRoles(actor("owner"), "tester", [serverId]);
   await expect(change).rejects.toThrow("You can't make everyone staff.");
+});
+
+test("an exception can count in one project only", async () => {
+  const game = { id: "game", name: "The Game" };
+  const other = actor("ada");
+  await editor.setOverride(actor("owner"), member("ada"), "posts.publish", false, game);
+
+  // Everyone is a lead of "game" in this file, and leads may publish.
+  expect(await access.can(other, "posts.publish", "game")).toBe(false);
+  expect(await access.can(actor("grace"), "posts.publish", "game")).toBe(true);
+  expect(await access.can(actor("grace"), "posts.publish")).toBe(false);
+  expect((await audit.latest(serverId, 1))[0]?.summary).toBe(
+    "forbade <@ada> to publish updates in The Game",
+  );
 });

@@ -1,7 +1,7 @@
 import type { AuditLog } from "../audit/createAuditLog.ts";
 import type { Actor } from "./actor.ts";
 import type { Access } from "./createAccess.ts";
-import { permissions, type Permission } from "./permissions.ts";
+import { defaultsOf, permissions, type Permission } from "./permissions.ts";
 import { Refusal } from "./refusal.ts";
 import { studioRoles, type StudioRole } from "./studioRoles.ts";
 import { mention, type Subject } from "./subject.ts";
@@ -17,17 +17,15 @@ export function createAccessEditor(access: Access, audit: AuditLog) {
       if (studioRole === "owner" && by !== "owner") {
         throw new Refusal("Only an owner can choose the owners.");
       }
-      for (const [permission, { roles }] of Object.entries(permissions)) {
-        if (roles.some((role) => role === studioRole)) {
-          await access.demand(actor, permission as Permission);
-        }
+      for (const permission of defaultsOf("roles", studioRole)) {
+        await access.demand(actor, permission);
       }
 
       const { serverId } = actor;
       // Discord gives the @everyone role the same ID as the server.
       if (discordRoleIds.includes(serverId)) throw new Refusal("You can't make everyone staff.");
 
-      await audit.change(actor, async (tx) => {
+      await audit.change(actor, async (tx, record) => {
         const bindings = tx.orm.platform.RoleBinding.where({ serverId, studioRole });
         const before = (await bindings.all()).map((binding) => binding.discordRoleId);
         await bindings.deleteAll();
@@ -35,43 +33,49 @@ export function createAccessEditor(access: Access, audit: AuditLog) {
           discordRoleIds.map((discordRoleId) => ({ serverId, studioRole, discordRoleId })),
         );
         const names = discordRoleIds.map((id) => `<@&${id}>`).join(", ") || "nobody";
-        return {
+        record({
           action: "access.roles",
           summary: `set ${studioRoles[studioRole]} to ${names}`,
           before,
           after: discordRoleIds,
-        };
+        });
       });
     },
 
-    /** Makes an exception for one member or role. `null` removes it again. */
+    /**
+     * Makes an exception for one member or role, in one project or in the whole server. `null`
+     * removes it again.
+     */
     async setOverride(
       actor: Actor,
       subject: Subject,
       permission: Permission,
       allowed: boolean | null,
+      project?: { readonly id: string; readonly name: string },
     ): Promise<void> {
       await access.demand(actor, "permissions.manage");
-      await access.demand(actor, permission);
+      await access.demand(actor, permission, project?.id);
 
       const { serverId } = actor;
-      const key = { serverId, subjectId: subject.subjectId, permission };
-      await audit.change(actor, async (tx) => {
+      const { subjectId } = subject;
+      const key = { serverId, subjectId, permission, projectId: project?.id ?? "" };
+      await audit.change(actor, async (tx, record) => {
         const existing = tx.orm.platform.PermissionOverride.where(key);
         const before = (await existing.first())?.allowed ?? null;
-        if (before === allowed) return undefined;
+        if (before === allowed) return;
         await existing.deleteAll();
         if (allowed !== null) {
           await tx.orm.platform.PermissionOverride.create({ ...key, ...subject, allowed });
         }
         const verb =
           allowed === null ? "removed the exception for" : allowed ? "allowed" : "forbade";
-        return {
+        const where = project ? ` in ${project.name}` : "";
+        record({
           action: "access.override",
-          summary: `${verb} ${mention(subject)} to ${permissions[permission].action}`,
+          summary: `${verb} ${mention(subject)} to ${permissions[permission].action}${where}`,
           before,
           after: allowed,
-        };
+        });
       });
     },
   };

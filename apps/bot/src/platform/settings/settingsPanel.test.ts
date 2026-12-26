@@ -3,8 +3,14 @@ import { expect, test } from "vitest";
 import type { SettingsView } from "./createServerSettings.ts";
 import { settingsPanel } from "./settingsPanel.ts";
 
-const empty: SettingsView = { bindings: [], overrides: [], changes: [], staffLogChannelId: null };
-const denied = { subjectType: "role", subjectId: "5", allowed: false } as const;
+const empty: SettingsView = {
+  bindings: [],
+  overrides: [],
+  changes: [],
+  staffLogChannelId: null,
+  projectNames: new Map([["p", "Fallen Crowns"]]),
+};
+const denied = { subjectType: "role", subjectId: "5", allowed: false, projectId: "" } as const;
 
 const parts = (view: SettingsView) => settingsPanel(view).toJSON().components;
 const text = (view: SettingsView) =>
@@ -23,9 +29,10 @@ test("exceptions are shown in words", () => {
   const overrides = [
     { ...denied, permission: "settings.manage" },
     { ...denied, permission: "removed.later" },
+    { ...denied, permission: "tasks.manage", projectId: "p" },
   ];
   expect(text({ ...empty, overrides })).toContain(
-    "- <@&5> can't change settings\n- <@&5> can't removed.later",
+    "- <@&5> can't change settings\n- <@&5> can't removed.later\n- <@&5> can't manage tasks in Fallen Crowns",
   );
 });
 

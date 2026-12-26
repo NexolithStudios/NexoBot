@@ -7,10 +7,10 @@ const permission = "settings.manage";
 
 const admin: AccessRules["bindings"] = [{ discordRoleId: "20", studioRole: "administrator" }];
 const role = (subjectId: string, allowed: boolean): Override => {
-  return { subjectType: "role", subjectId, permission, allowed };
+  return { subjectType: "role", subjectId, permission, allowed, projectId: "" };
 };
 const member = (allowed: boolean): Override => {
-  return { subjectType: "member", subjectId: "10", permission, allowed };
+  return { subjectType: "member", subjectId: "10", permission, allowed, projectId: "" };
 };
 
 test("rules for someone else don't count, so the answer is no", () => {
@@ -50,4 +50,34 @@ test("an override for something else changes nothing", () => {
   const overrides = [{ ...member(true), permission: "permissions.manage" }];
   const decision = decide(actor, permission, { bindings: [], overrides });
   expect(decision.allowed).toBe(false);
+});
+
+test("an exception for the project beats one for the whole server", () => {
+  const overrides = [member(false), { ...member(true), projectId: "p" }];
+  const decision = decide(actor, permission, { bindings: [], overrides });
+  expect(decision).toEqual({ allowed: true, by: "memberOverride" });
+
+  // One level up, a member's own exception still beats the project's exception for a role.
+  const mixed = [member(true), { ...role("20", false), projectId: "p" }];
+  expect(decide(actor, permission, { bindings: [], overrides: mixed }).allowed).toBe(true);
+});
+
+test("a place on the team counts for what the team may do", () => {
+  const none = { bindings: [], overrides: [] };
+  const lead = { ...none, teamRole: "lead" } as const;
+  const tester = { ...none, teamRole: "tester" } as const;
+  expect(decide(actor, "projects.manage", lead)).toEqual({
+    allowed: true,
+    by: "teamRole",
+    teamRole: "lead",
+  });
+  expect(decide(actor, "projects.manage", tester).allowed).toBe(false);
+  expect(decide(actor, "testing.join", tester).allowed).toBe(true);
+});
+
+test("some things are for everyone, unless there is an exception", () => {
+  const overrides = [{ ...member(false), permission: "reports.send" }];
+  const rules = { bindings: [], overrides: [] };
+  expect(decide(actor, "reports.send", rules)).toEqual({ allowed: true, by: "everyone" });
+  expect(decide(actor, "reports.send", { ...rules, overrides }).allowed).toBe(false);
 });

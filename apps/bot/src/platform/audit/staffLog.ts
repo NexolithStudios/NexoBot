@@ -1,6 +1,7 @@
-import { EmbedBuilder, type Client } from "discord.js";
+import { EmbedBuilder } from "discord.js";
 import { z } from "zod";
 import type { DatabaseClient } from "../database/createDatabase.ts";
+import type { Publisher } from "../discord/createPublisher.ts";
 import type { JobWorker } from "../jobs/createJobWorker.ts";
 import { defineJob } from "../jobs/defineJob.ts";
 
@@ -10,15 +11,17 @@ export const announceChange = defineJob(
   z.object({ entryId: z.string(), channelId: z.string() }),
 );
 
-export function registerStaffLog(worker: JobWorker, database: DatabaseClient, discord: Client) {
-  worker.handle(announceChange, async ({ entryId, channelId }, { id }) => {
+export function registerStaffLog(
+  worker: JobWorker,
+  database: DatabaseClient,
+  publisher: Publisher,
+): void {
+  worker.handle(announceChange, async ({ entryId, channelId }, job) => {
     const entry = await database.orm.platform.AuditEntry.first({ id: entryId });
-    const channel = await discord.channels.fetch(channelId);
-    if (!entry || !channel?.isSendable()) return;
+    if (!entry) return;
     const embed = new EmbedBuilder()
       .setDescription(`<@${entry.actorId}> ${entry.summary}`)
       .setTimestamp(entry.createdAt);
-    // Discord remembers the nonce for a few minutes, so a job that runs twice posts once.
-    await channel.send({ embeds: [embed], nonce: id.slice(-25), enforceNonce: true });
+    await publisher.send(channelId, { embeds: [embed] }, job.id);
   });
 }

@@ -3,6 +3,7 @@ import type { Client } from "discord.js";
 import { afterAll, beforeEach, expect, test, vi } from "vitest";
 import { registerStaffLog } from "../src/platform/audit/staffLog.ts";
 import { createAuditLog } from "../src/platform/audit/createAuditLog.ts";
+import { createPublisher } from "../src/platform/discord/createPublisher.ts";
 import { createJobQueue } from "../src/platform/jobs/createJobQueue.ts";
 import { createJobWorker } from "../src/platform/jobs/createJobWorker.ts";
 import { openDatabase, silent } from "./support/openDatabase.ts";
@@ -14,9 +15,9 @@ const { Server, AuditEntry, Job } = client.orm.platform;
 
 const actor = { serverId: "audit", userId: "ada", roleIds: [], ownsServer: true };
 const setStaffLog = (staffLogChannelId: string | null) =>
-  audit.change(actor, async (tx) => {
+  audit.change(actor, async (tx, record) => {
     await tx.orm.platform.Server.where({ id: "audit" }).updateFirst({ staffLogChannelId });
-    return { action: "test", summary: "moved it", before: null, after: staffLogChannelId };
+    record({ action: "test", summary: "moved it", before: null, after: staffLogChannelId });
   });
 
 beforeEach(async () => {
@@ -50,12 +51,23 @@ test("moving the staff log is announced in the old and the new channel", async (
   expect(payloads.map(({ channelId }) => channelId).sort()).toEqual(["one", "one", "two", "two"]);
 });
 
+test("everyday work stays out of the staff log, but not out of the history", async () => {
+  await setStaffLog("one");
+  await Job.where(all()).deleteAll();
+  await audit.change(actor, (_, record) => {
+    record({ action: "test", summary: "finished it", before: null, after: null, quiet: true });
+    return Promise.resolve();
+  });
+  expect(await Job.all()).toEqual([]);
+  expect((await audit.latest("audit", 1))[0]?.summary).toBe("finished it");
+});
+
 test("the worker posts who changed what", async () => {
   const send = vi.fn(() => Promise.resolve());
   const channel = { isSendable: () => true, send };
   const discord = { channels: { fetch: () => Promise.resolve(channel) } } as unknown as Client;
   const worker = createJobWorker({ queue, client, logger: silent, pollIntervalMs: 20 });
-  registerStaffLog(worker, client, discord);
+  registerStaffLog(worker, client, createPublisher(client, discord));
   worker.start();
 
   await setStaffLog("one");

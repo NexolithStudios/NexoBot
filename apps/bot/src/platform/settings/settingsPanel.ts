@@ -3,33 +3,32 @@ import {
   ChannelType,
   ContainerBuilder,
   RoleSelectMenuBuilder,
-  TextDisplayBuilder,
   TimestampStyles,
   time,
 } from "discord.js";
 import type { Override } from "../access/decide.ts";
-import { permissions } from "../access/permissions.ts";
-import { studioRoles } from "../access/studioRoles.ts";
+import { defaultsOf, permissions } from "../access/permissions.ts";
+import { studioRoles, type StudioRole } from "../access/studioRoles.ts";
 import { mention } from "../access/subject.ts";
+import { row, text } from "../discord/panel.ts";
 import type { SettingsView } from "./createServerSettings.ts";
 
 const SHOWN_OVERRIDES = 15;
 
-const text = (content: string) => new TextDisplayBuilder().setContent(content);
-
 /** What a studio role can do by default. */
-function abilities(studioRole: string): string {
+function abilities(studioRole: StudioRole): string {
   if (studioRole === "owner") return "everything";
-  const actions = Object.values(permissions)
-    .filter(({ roles }) => roles.some((role) => role === studioRole))
-    .map(({ action }) => action);
-  return actions.join(", ") || "nothing extra yet";
+  return defaultsOf("roles", studioRole)
+    .map((permission) => permissions[permission].action)
+    .join(", ");
 }
 
-function describe(override: Override): string {
+function describe(override: Override, projectNames: ReadonlyMap<string, string>): string {
   const known = Object.entries(permissions).find(([key]) => key === override.permission);
   const action = known?.[1].action ?? override.permission;
-  return `- ${mention(override)} ${override.allowed ? "can" : "can't"} ${action}`;
+  const project = projectNames.get(override.projectId);
+  const verb = override.allowed ? "can" : "can't";
+  return `- ${mention(override)} ${verb} ${action}${project ? ` in ${project}` : ""}`;
 }
 
 export function settingsPanel(view: SettingsView): ContainerBuilder {
@@ -39,29 +38,33 @@ export function settingsPanel(view: SettingsView): ContainerBuilder {
   );
 
   for (const [studioRole, label] of Object.entries(studioRoles)) {
-    const chosen = bindings.filter((binding) => binding.studioRole === studioRole);
+    const chosen = bindings
+      .filter((binding) => binding.studioRole === studioRole)
+      .map((binding) => binding.discordRoleId);
     const menu = new RoleSelectMenuBuilder()
       .setCustomId(`settings.roles:${studioRole}`)
       .setPlaceholder("Nobody yet")
       .setMinValues(0)
-      .setMaxValues(10)
-      .setDefaultRoles(chosen.map((binding) => binding.discordRoleId));
+      .setMaxValues(10);
+    if (chosen.length > 0) menu.setDefaultRoles(chosen);
     panel
-      .addTextDisplayComponents(text(`**${label}**: ${abilities(studioRole)}`))
-      .addActionRowComponents((row) => row.setComponents(menu));
+      .addTextDisplayComponents(text(`**${label}**: ${abilities(studioRole as StudioRole)}`))
+      .addActionRowComponents(row(menu));
   }
 
   const staffLog = new ChannelSelectMenuBuilder()
     .setCustomId("settings.staffLog")
     .setPlaceholder("Off")
     .setChannelTypes(ChannelType.GuildText)
-    .setMinValues(0)
-    .setDefaultChannels(staffLogChannelId ? [staffLogChannelId] : []);
+    .setMinValues(0);
+  if (staffLogChannelId) staffLog.setDefaultChannels(staffLogChannelId);
   panel
     .addTextDisplayComponents(text("**Staff log**: every change is also posted here"))
-    .addActionRowComponents((row) => row.setComponents(staffLog));
+    .addActionRowComponents(row(staffLog));
 
-  const exceptions = overrides.slice(0, SHOWN_OVERRIDES).map(describe);
+  const exceptions = overrides
+    .slice(0, SHOWN_OVERRIDES)
+    .map((override) => describe(override, view.projectNames));
   const hidden = overrides.length - exceptions.length;
   if (hidden > 0) exceptions.push(`- and ${hidden} more`);
   const history = changes.map(({ createdAt, actorId, summary }) => {

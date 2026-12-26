@@ -30,6 +30,7 @@ export interface JobWorkerOptions {
 
 interface Schedule {
   readonly intervalMs: number;
+  readonly offsetMs: number;
   readonly enqueue: (dedupeKey: string) => Promise<boolean>;
   readonly kind: string;
   lastSlot: number;
@@ -93,7 +94,7 @@ export function createJobWorker(options: JobWorkerOptions) {
 
   async function enqueueSchedules(): Promise<void> {
     for (const schedule of schedules) {
-      const slot = Math.floor(Date.now() / schedule.intervalMs);
+      const slot = Math.floor((Date.now() - schedule.offsetMs) / schedule.intervalMs);
       if (slot === schedule.lastSlot) continue;
       await schedule.enqueue(`${schedule.kind}:${slot}`);
       schedule.lastSlot = slot;
@@ -137,10 +138,19 @@ export function createJobWorker(options: JobWorkerOptions) {
       });
     },
 
-    /** Runs a job once per interval. Runs missed while the bot was off are not made up. */
-    every<Payload>(intervalMs: number, type: JobType<Payload>, payload: Payload): void {
+    /**
+     * Runs a job once per interval, counted from 1 January 1970 UTC plus `offsetMs`. Runs missed
+     * while the bot was off are not made up.
+     */
+    every<Payload>(
+      intervalMs: number,
+      type: JobType<Payload>,
+      payload: Payload,
+      offsetMs = 0,
+    ): void {
       schedules.push({
         intervalMs,
+        offsetMs,
         kind: type.kind,
         enqueue: (dedupeKey) => queue.enqueue(client, type, payload, { dedupeKey }),
         lastSlot: -1,

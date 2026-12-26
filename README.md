@@ -2,15 +2,15 @@
 
 The Discord bot that runs Nexolith Studios. One application, four modules on a shared platform:
 
-| Module   | Looks after                               | Status  |
-| -------- | ----------------------------------------- | ------- |
-| Core     | Projects, tasks, reports, releases        | Planned |
-| Pulse    | GitHub activity, builds, version tracking | Planned |
-| Nexus    | XP, achievements, quests                  | Planned |
-| Sentinel | Moderation, raid and spam protection      | Planned |
+| Module   | Looks after                               | Status   |
+| -------- | ----------------------------------------- | -------- |
+| Core     | Projects, tasks, reports, releases        | In place |
+| Pulse    | GitHub activity, builds, version tracking | Planned  |
+| Nexus    | XP, achievements, quests                  | Planned  |
+| Sentinel | Moderation, raid and spam protection      | Planned  |
 
-The platform is in place: configuration, logging, database, job queue, health checks, permissions, an
-audit log, and the commands `/about`, `/settings` and `/permissions`.
+The platform below them is in place too: configuration, logging, database, job queue, health checks,
+permissions and an audit log.
 
 ## Getting started
 
@@ -29,26 +29,65 @@ You need a Discord application and a private test server.
 Use a separate Discord application for the live bot, so testing never touches it. Without
 `DISCORD_DEV_SERVER_ID`, commands are registered in every server the bot is in.
 
+## Commands in Discord
+
+| Command                                | What it does                                          |
+| -------------------------------------- | ----------------------------------------------------- |
+| `/projects`                            | Shows the studio and its projects                     |
+| `/report`, `/suggest`                  | Send a bug or an idea                                 |
+| `/about`                               | Version, uptime and health of the bot                 |
+| `/studio`                              | Open work, waiting reports and drafts of all projects |
+| `/task`                                | Create, list, view, assign and close tasks            |
+| `/devlog`, `/announcement`, `/release` | Draft, preview, publish and edit updates              |
+| `/testing`                             | Ask testers to try a version, and read what they say  |
+| `/docs`                                | Internal documents with their earlier versions        |
+| `/project`                             | Set up a project                                      |
+| `/settings`, `/permissions`            | Choose who is staff, and make exceptions              |
+| Menu of a message: Report as bug       | Turns the message into a bug report                   |
+| Menu of a message: Create task         | Turns the message into a task                         |
+
+Discord shows the first three and Report as bug to everyone, `/project`, `/settings` and `/permissions`
+to people with its Manage Server permission, and the rest to people with Manage Messages. To show the
+team commands to your developers, open Server Settings, then Integrations, and allow their role. That
+only decides who sees a command. The bot checks who may use it.
+
+## Setting up a project
+
+1. `/project create` asks for its name, a short code such as `FC`, a description and links. The code
+   goes in front of the numbers of tasks and reports, as in `FC-12`. Only the team sees a new project
+   until you choose "Everyone can see it".
+2. **Channels** decides where its messages go. Anything without a channel still works, but isn't
+   posted. Cards appear from the moment you choose a channel, and stay up to date where they are.
+3. **Team** adds people. Leads manage the project, developers handle tasks, reports and updates, and
+   testers give feedback. People on the team open the project through `/projects`.
+
+Reports and tasks move together: finishing the task of a report finishes the report, and the other way
+round. `/release draft` collects what was finished since the last release. Nothing is published before
+someone presses Publish. Every Monday at 14:00 UTC, the tasks channel gets a summary of the last week.
+
+A project belongs to the Discord server it was made in. Other servers never see it.
+
 ## Who may do what
 
 `/settings` chooses which Discord roles count as Owner, Administrator, Developer, Moderator or Tester.
-`/permissions` makes exceptions. The first of these rules that gives an answer wins:
+`/permissions` makes exceptions, for the whole server or for one project. The first of these rules
+that gives an answer wins:
 
 1. Owners can do everything. The person who owns the Discord server is always one.
-2. An exception for the member.
-3. An exception for one of the member's roles. When roles disagree, the one that denies wins.
-4. What the member's studio role can do. The list is in `src/platform/access/permissions.ts`.
-5. Otherwise, the answer is no.
+2. An exception for the member. One for the project comes before one for the server.
+3. An exception for one of the member's roles, in the same order. When roles disagree, the one that
+   denies wins.
+4. What the member's studio role can do, or their role on the team of the project. The list is in
+   `src/platform/access/permissions.ts`.
+5. Otherwise, the answer is no, except for reports and suggestions. Everyone may send those.
 
-The bot checks this on every action. Every change is saved in an audit log that the database refuses
-to change, and posted in the staff log channel if you choose one.
+Nobody can hand out more than they have themselves. The bot checks these rules on every action. Every
+change is saved in an audit log that the database refuses to change. Changes that matter to staff are
+also posted in the staff log channel, if you choose one.
 
-Discord shows `/settings` and `/permissions` only to people with its Manage Server permission. You can
-change that in Server Settings, under Integrations. It decides who sees a command, not who may use it.
+## Scripts
 
-## Commands
-
-| Command           | What it does                                                 |
+| Script            | What it does                                                 |
 | ----------------- | ------------------------------------------------------------ |
 | `pnpm dev`        | Runs the bot, restarts it on changes, prints readable logs   |
 | `pnpm start`      | Runs the bot as in production, with one JSON object per line |
@@ -75,11 +114,16 @@ apps/bot/
   src/main.ts          start-up and shutdown
   src/config/          environment variables
   src/platform/        shared by every module
+  src/modules/core/    one folder per module, each with the same parts:
+    domain/            rules without a database or Discord
+    services/          what the module can do, and who may do it
+    discord/           commands, panels, forms and jobs that post messages
   test/                tests that need PostgreSQL
 ```
 
-Modules will live in `src/modules`, one folder each. `pnpm boundaries` keeps them apart: a module can
-only be used through its `index.ts`, and the platform can't depend on any of them.
+`pnpm boundaries` keeps the modules apart: a module can only be used through its `index.ts`, the
+platform can't depend on any of them, and services know nothing about Discord. A dashboard can later
+call the same services.
 
 Node runs the TypeScript files directly, so there is no build step. That rules out enums and
 parameter properties, and the compiler reports them.

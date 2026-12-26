@@ -76,9 +76,11 @@ namespace platform {
     subjectId   String
     permission  String
     allowed     Boolean
+    /// Empty when it counts in the whole server.
+    projectId   String      @default("")
     server      Server      @relation(fields: [serverId], references: [id], onDelete: Cascade)
 
-    @@unique([serverId, subjectId, permission])
+    @@unique([serverId, projectId, subjectId, permission])
     @@map("permission_overrides")
   }
 
@@ -95,5 +97,16 @@ namespace platform {
 
     @@index([serverId, createdAt])
     @@map("audit_log")
+  }
+
+  /// A message that the bot keeps up to date, such as the card of a task.
+  model PublishedMessage {
+    id        Uuid    @id @onCreate(uuid(7))
+    /// What it shows, such as `task:` and an id.
+    key       String  @unique
+    channelId String?
+    messageId String?
+
+    @@map("published_messages")
   }
 }

@@ -1,6 +1,7 @@
 import { Events } from "discord.js";
 import packageJson from "../package.json" with { type: "json" };
 import { ConfigError, loadConfig, type Config } from "./config/loadConfig.ts";
+import { createCore, createFindTeamRoles } from "./modules/core/index.ts";
 import { createAboutCommand } from "./platform/about/createAboutCommand.ts";
 import { createAccess } from "./platform/access/createAccess.ts";
 import { createAccessEditor } from "./platform/access/createAccessEditor.ts";
@@ -10,6 +11,7 @@ import { registerStaffLog } from "./platform/audit/staffLog.ts";
 import { createDatabase } from "./platform/database/createDatabase.ts";
 import { createDiscordClient, discordStatus } from "./platform/discord/createDiscordClient.ts";
 import { createInteractionHandler } from "./platform/discord/createInteractionHandler.ts";
+import { createPublisher } from "./platform/discord/createPublisher.ts";
 import { registerCommands } from "./platform/discord/registerCommands.ts";
 import { createHttpApp } from "./platform/http/createHttpApp.ts";
 import { startHttpServer, type HttpServer } from "./platform/http/startHttpServer.ts";
@@ -18,7 +20,7 @@ import { createJobQueue } from "./platform/jobs/createJobQueue.ts";
 import { createJobWorker } from "./platform/jobs/createJobWorker.ts";
 import { createLogger } from "./platform/logging/createLogger.ts";
 import { createServerSettings } from "./platform/settings/createServerSettings.ts";
-import { createSettingsCommand } from "./platform/settings/createSettingsCommand.ts";
+import { createSettingsFeature } from "./platform/settings/createSettingsFeature.ts";
 import { createStatusCheck } from "./platform/status/createStatusCheck.ts";
 
 const SHUTDOWN_LIMIT_MS = 10_000;
@@ -48,23 +50,27 @@ const getStatus = createStatusCheck({
 
 const queue = createJobQueue(database.client);
 const worker = createJobWorker({ queue, client: database.client, logger });
+const publisher = createPublisher(database.client, client);
 registerJobCleanup(worker, queue, logger);
-registerStaffLog(worker, database.client, client);
+registerStaffLog(worker, database.client, publisher);
 
 const audit = createAuditLog(database.client, queue);
-const access = createAccess(database.client);
+const access = createAccess(database.client, createFindTeamRoles(database.client));
 const editor = createAccessEditor(access, audit);
-const settings = createSettingsCommand(
-  createServerSettings(database.client, access, audit),
-  editor,
-);
+const core = createCore({ client: database.client, queue, worker, publisher, access, audit });
+const settings = createServerSettings(database.client, access, audit, core.projects);
 
-const commands = [
-  createAboutCommand(getStatus),
-  settings.command,
-  createPermissionsCommand(access, editor),
+const features = [
+  {
+    commands: [
+      createAboutCommand(getStatus),
+      createPermissionsCommand(access, editor, core.projects),
+    ],
+  },
+  createSettingsFeature(settings, editor),
+  ...core.features,
 ];
-const interactions = createInteractionHandler(commands, logger, settings.components);
+const interactions = createInteractionHandler(features, logger);
 let httpServer: HttpServer | undefined;
 let stopping = false;
 
@@ -100,7 +106,7 @@ process.on("unhandledRejection", (error) => {
 client.on(Events.InteractionCreate, (interaction) => void interactions.handle(interaction));
 client.once(Events.ClientReady, (readyClient) => {
   logger.info({ user: readyClient.user.tag }, "connected to Discord");
-  registerCommands(readyClient, commands, config.devServerId, logger).catch((error: unknown) => {
+  registerCommands(readyClient, features, config.devServerId, logger).catch((error: unknown) => {
     logger.error({ err: error }, "could not register commands");
   });
 });
